@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sesión 2 · Del programa a la calificación — Del prompt al DOI · Study Abroad UMH</title>
+<meta name="description" content="Presentación de la sesión 1 del curso «Del prompt al DOI» (Study Abroad, UMH): qué hay detrás de un chat de IA, cuánto cuesta, cómo elegir modelo y cómo crear una clave de API con límite de gasto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f7f5; --surface: #fff; --border: #e4e3df; --text: #1a1916; --muted: #6f6d67;
+  --accent: #1a4fd8; --int: #1a4fd8; --ext: #c2186b; --sub: #126649; --enc: #6429a8;
+  --dark: #13213a; --warn: #b45309; --ok: #126649; --bad: #b42318;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: 'Inter', system-ui, sans-serif; background: #0d1626; color: var(--text); line-height: 1.45; overflow: hidden; }
+a { color: var(--accent); }
+h1, h2, h3, .big { font-family: 'Sora', 'Inter', system-ui, sans-serif; letter-spacing: -.02em; }
+
+/* ── escenario 16:9 ── */
+#stage { position: fixed; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center center; }
+.slide { position: absolute; inset: 0; background: var(--bg); padding: 56px 72px 64px; display: none; flex-direction: column; overflow: hidden; border-radius: 6px; }
+.slide.on { display: flex; }
+.slide h2 { font-size: 40px; font-weight: 800; line-height: 1.1; margin-bottom: 10px; }
+.slide .lead { font-size: 21px; color: var(--muted); max-width: 980px; margin-bottom: 22px; }
+.kicker { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--c, var(--accent)); margin-bottom: 10px; }
+.slide p, .slide li { font-size: 20px; }
+.slide ul { padding-left: 1.1em; }
+.slide li { margin: 6px 0; }
+.body { flex: 1; min-height: 0; display: flex; gap: 40px; align-items: center; }
+.col { flex: 1; min-width: 0; }
+.col.narrow { flex: .8; }
+.fig { flex: 1.1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.fig img { max-width: 100%; max-height: 430px; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 6px 24px rgba(0,0,0,.08); background: #fff; }
+.fig figcaption, .src { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.src { position: absolute; left: 72px; bottom: 22px; right: 220px; }
+.foot { position: absolute; right: 28px; bottom: 20px; font-size: 13px; color: var(--muted); }
+.dark { background: radial-gradient(1200px 600px at 85% 15%, #2a3f6b 0, var(--dark) 60%); color: #fff; }
+.dark .lead { color: #c9d3e6; }
+.dark .foot, .dark .src { color: #93a1bd; }
+.sep { justify-content: center; }
+.sep .num { font-family: 'Sora', 'Inter', system-ui, sans-serif; font-size: 120px; font-weight: 800; line-height: 1; color: var(--c, #6ea0ff); opacity: .9; }
+.sep h2 { font-size: 58px; margin: 6px 0 14px; }
+.sep .lead { font-size: 24px; max-width: 900px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; }
+.card h3 { font-size: 21px; margin-bottom: 6px; }
+.card p { font-size: 17px; color: #45433e; }
+.cards { display: grid; gap: 16px; width: 100%; }
+.c2 { grid-template-columns: repeat(2, 1fr); } .c3 { grid-template-columns: repeat(3, 1fr); } .c4 { grid-template-columns: repeat(4, 1fr); }
+.tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: #eef2fd; color: var(--accent); }
+.pill { display: inline-block; font-size: 15px; font-weight: 600; padding: 4px 12px; border-radius: 99px; background: rgba(255,255,255,.12); color: #fff; margin: 4px 6px 0 0; }
+.note-box { border-left: 4px solid var(--c, var(--accent)); background: #fff; padding: 12px 16px; border-radius: 0 10px 10px 0; font-size: 18px; margin-top: 14px; }
+.warn { --c: var(--warn); }
+.ok { --c: var(--ok); }
+.n-big { font-family: 'Sora', 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: var(--c, var(--accent)); }
+.step-n { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c, var(--accent)); color: #fff; font-family: 'Sora', 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 17px; margin-bottom: 8px; }
+code, .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: .9em; }
+.logos { display: flex; gap: 36px; align-items: center; margin-top: auto; }
+.logos img { height: 52px; width: auto; }
+.logos img.cat { height: 40px; }
+
+/* maquetas de pantalla */
+.mock { width: 100%; background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,.08); font-size: 15px; }
+.mock .bar { background: #f0efec; padding: 8px 12px; font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.mock .bar::before { content: ''; width: 36px; height: 10px; background: radial-gradient(circle, #e0605a 4px, transparent 5px) 0 0/12px 10px repeat-x; }
+.mock .in { padding: 16px 18px; }
+.mock .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0efec; }
+.mock .btn { background: #111; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.toggle { width: 38px; height: 22px; border-radius: 99px; background: #cfcdc8; position: relative; }
+.toggle::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.hl { outline: 3px solid var(--warn); outline-offset: 3px; border-radius: 6px; }
+
+/* barras */
+.bars { width: 100%; }
+.brow { display: grid; grid-template-columns: 190px 1fr 70px; gap: 12px; align-items: center; margin: 7px 0; font-size: 16px; }
+.btrack { height: 22px; background: #ecebe7; border-radius: 6px; overflow: hidden; }
+.bfill { height: 100%; background: var(--c, var(--accent)); border-radius: 6px; transition: width .5s; }
+.bval { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* calculadora */
+.calc select { font: inherit; font-size: 17px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; width: 100%; }
+.calc label { font-size: 14px; font-weight: 600; color: var(--muted); display: block; margin: 0 0 4px; }
+.res { font-family: 'Sora', 'Inter', system-ui, sans-serif; font-size: 54px; font-weight: 800; color: var(--sub); line-height: 1; }
+
+/* predicción */
+.pred { font-size: 24px; margin-bottom: 14px; }
+.pred .blank { display: inline-block; min-width: 130px; border-bottom: 3px solid var(--accent); color: var(--accent); font-weight: 700; text-align: center; }
+.chip { display: inline-block; border: 1px solid var(--border); background: #fff; border-radius: 99px; padding: 6px 14px; font-size: 16px; cursor: pointer; margin: 4px 6px 4px 0; }
+.chip:hover { border-color: var(--accent); }
+
+/* flujo */
+.flow { display: flex; align-items: center; gap: 10px; width: 100%; }
+.flow .card { flex: 1; text-align: center; }
+.flow .arr { font-size: 30px; color: var(--muted); flex: 0 0 auto; }
+.flow .ico { font-size: 40px; display: block; margin-bottom: 6px; }
+
+table.t { border-collapse: collapse; width: 100%; font-size: 17px; background: #fff; border-radius: 10px; overflow: hidden; }
+table.t th, table.t td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+table.t th { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: #faf9f7; }
+table.t td.n { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* notas y controles */
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: #fffbea; border-top: 1px solid #e8dca0; padding: 14px 22px 18px; font-size: 16px; display: none; z-index: 5; }
+#notes b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--warn); margin-bottom: 4px; }
+body.notas #notes { display: block; }
+#ui { position: fixed; right: 14px; top: 12px; display: flex; gap: 6px; z-index: 6; }
+#ui button, #ui a { font: 600 13px 'Inter', sans-serif; background: rgba(19,33,58,.72); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; padding: 6px 10px; cursor: pointer; text-decoration: none; }
+#ui button:hover, #ui a:hover { background: rgba(19,33,58,.9); }
+#prog { position: fixed; left: 0; top: 0; height: 4px; background: #6ea0ff; z-index: 6; transition: width .25s; }
+#nav { position: fixed; left: 14px; top: 12px; z-index: 6; color: #fff; background: rgba(19,33,58,.72); border-radius: 10px; padding: 3px; font: 600 13px 'Inter', sans-serif; display: flex; gap: 6px; align-items: center; }
+#nav button { font: 600 18px 'Inter', sans-serif; width: 34px; height: 30px; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; cursor: pointer; }
+
+/* modo lectura: pantallas estrechas */
+body.lectura { overflow: auto; background: var(--bg); }
+body.lectura #stage { position: static; width: auto; height: auto; transform: none !important; }
+body.lectura .slide { position: relative; display: flex; inset: auto; padding: 34px 20px 46px; border-radius: 0; border-bottom: 8px solid #e8e7e3; overflow: visible; }
+body.lectura .slide h2 { font-size: 27px !important; margin-top: 0 !important; overflow-wrap: anywhere; } body.lectura .sep h2 { font-size: 32px !important; } body.lectura .sep .num { font-size: 64px !important; }
+body.lectura .slide .lead, body.lectura .sep .lead { font-size: 17px !important; }
+body.lectura .slide p, body.lectura .slide li { font-size: 16px; }
+body.lectura .body { flex-direction: column; align-items: stretch; gap: 20px; }
+body.lectura .cards { grid-template-columns: 1fr; }
+body.lectura .flow { flex-direction: column; } body.lectura .flow .arr { transform: rotate(90deg); }
+body.lectura .src, body.lectura .foot { position: static; margin-top: 12px; }
+body.lectura .brow { grid-template-columns: 110px 1fr 56px; font-size: 14px; }
+body.lectura .logos { flex-wrap: wrap; margin-top: 24px; }
+body.lectura table.t { font-size: 13px; } body.lectura table.t th, body.lectura table.t td { padding: 7px 6px; }
+body.lectura #ui, body.lectura #nav, body.lectura #prog { display: none; }
+body.lectura #notes { display: none; }
+body.lectura .nota-lectura { display: block; }
+.nota-lectura { display: none; font-size: 15px; background: #fffbea; border-left: 4px solid var(--warn); padding: 10px 12px; margin-top: 16px; color: #3d3a33; }
+.slide aside.notes { display: none; }
+
+@media print {
+  body { overflow: visible; background: #fff; }
+  #ui, #nav, #prog, #notes { display: none !important; }
+  #stage { position: static; transform: none !important; width: 1280px; height: auto; }
+  .slide { position: relative; display: flex !important; width: 1280px; height: 720px; page-break-after: always; border-radius: 0; }
+  @page { size: 1280px 720px; margin: 0; }
+}
+
+/* añadidos */
+.logobox { background: #fff; border-radius: 10px; padding: 8px 14px; display: inline-flex; }
+.logobox img { height: 56px; width: auto; }
+.shot { width: 100%; border-radius: 8px; margin: 8px 0; border: 1px solid var(--border); }
+pre.code { background: #13213a; color: #dbe3f2; border-radius: 12px; padding: 16px 18px; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15px; line-height: 1.5; white-space: pre-wrap; width: 100%; }
+pre.code .v { color: #fbbf24; }
+body.lectura pre.code { font-size: 13px; }
+body.lectura .logobox img { height: 44px; }
+.cards.preds { gap: 12px; }
+.preds .card { padding: 13px 16px; }
+.preds .q { font-size: 15.5px; color: #45433e; font-style: italic; line-height: 1.35; }
+.preds .q b { font-style: normal; color: var(--text); }
+.preds .a { font-size: 15.5px; margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border); color: var(--sub); font-weight: 600; line-height: 1.35; }
+.preds .a span { color: var(--muted); font-weight: 500; }
+.news { display: grid; gap: 14px; width: 100%; }
+.news figure { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.news img { max-width: 100%; max-height: 190px; object-fit: contain; border-radius: 6px; }
+.news figcaption { font-size: 14.5px; color: var(--text); margin-top: 8px; line-height: 1.3; text-align: center; }
+.news figcaption b { color: var(--c, var(--accent)); }
+.mapa { display: grid; grid-template-columns: 1fr .85fr 1.35fr .9fr; gap: 14px; width: 100%; align-items: start; }
+.mapa .acto { background: #fff; border: 1px solid var(--border); border-top: 5px solid var(--c); border-radius: 12px; padding: 12px 12px 10px; }
+.mapa h3 { font-size: 15px; color: var(--c); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
+.mapa a { display: flex; gap: 8px; align-items: baseline; font-size: 14.5px; line-height: 1.25; color: var(--text); text-decoration: none; padding: 3px 4px; border-radius: 6px; }
+.mapa a:hover { background: #f1f0ec; }
+.mapa a span { flex: none; min-width: 22px; height: 20px; border-radius: 10px; background: var(--c); color: #fff; font-size: 11.5px; font-weight: 700; display: inline-grid; place-items: center; }
+.mapa a.nuevo::after { content: 'nuevo'; font-size: 10px; font-weight: 700; color: var(--c); border: 1px solid var(--c); border-radius: 99px; padding: 0 5px; margin-left: 4px; }
+.tl { list-style: none; padding: 0 !important; border-left: 3px solid var(--border); margin-left: 8px; }
+.tl li { position: relative; padding-left: 18px; margin: 0 0 9px !important; font-size: 16.5px !important; line-height: 1.3; }
+.tl li::before { content: ''; position: absolute; left: -9px; top: 5px; width: 13px; height: 13px; border-radius: 50%; background: var(--c, var(--accent)); border: 2px solid #fff; }
+.tl li b { color: var(--c, var(--accent)); }
+.tl li.hoy::before { background: var(--warn); }
+.pdf { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; font-family: Georgia, serif; font-size: 15px; line-height: 1.5; color: #333; box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+.pdf .oculto { color: #fff; background: #fff; transition: all .4s; }
+.pdf:hover .oculto, .pdf.ver .oculto { color: var(--bad); background: #fde8e8; }
+body.lectura .mapa { grid-template-columns: 1fr; }
+body.lectura .news { grid-template-columns: 1fr !important; }
+.precios td { vertical-align: top; font-size: 16.5px; }
+.precios td span { font-size: 13.5px; color: var(--muted); }
+.precios td i { display: block; font-style: normal; font-weight: 700; font-family: 'Sora', 'Inter', system-ui, sans-serif; color: var(--warn); margin-top: 2px; }
+.mapa.v2 { grid-template-columns: .95fr .8fr 2fr .95fr; }
+.mapa .acto.dos { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6px; align-content: start; }
+.mapa .acto.dos h3 { grid-column: 1 / -1; }
+body.lectura .mapa .acto.dos { grid-template-columns: 1fr; }
+/* ── transiciones entre diapositivas ── */
+.slide { display: flex; opacity: 0; visibility: hidden; transform: translateX(46px) scale(.985); pointer-events: none;
+  transition: opacity .45s ease, transform .65s cubic-bezier(.2,.75,.2,1), visibility 0s linear .65s; }
+.slide.on { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: 0s; }
+#stage.atras .slide:not(.on) { transform: translateX(-46px) scale(.985); }
+@keyframes subir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+.slide.on .cards > *, .slide.on .flow > *, .slide.on .news > *, .slide.on .mapa > * { animation: subir .6s cubic-bezier(.2,.75,.2,1) both; }
+.slide.on .cards > *:nth-child(2), .slide.on .flow > *:nth-child(2), .slide.on .news > *:nth-child(2), .slide.on .mapa > *:nth-child(2) { animation-delay: .07s; }
+.slide.on .cards > *:nth-child(3), .slide.on .flow > *:nth-child(3), .slide.on .news > *:nth-child(3), .slide.on .mapa > *:nth-child(3) { animation-delay: .14s; }
+.slide.on .cards > *:nth-child(4), .slide.on .flow > *:nth-child(4), .slide.on .news > *:nth-child(4), .slide.on .mapa > *:nth-child(4) { animation-delay: .21s; }
+.slide.on .cards > *:nth-child(5), .slide.on .flow > *:nth-child(5), .slide.on .mapa > *:nth-child(5) { animation-delay: .28s; }
+.slide.on .cards > *:nth-child(6), .slide.on .flow > *:nth-child(6) { animation-delay: .35s; }
+.slide.on .flow > *:nth-child(7) { animation-delay: .42s; }
+.slide.on > .note-box, .slide.on .body .note-box { animation: subir .6s .3s cubic-bezier(.2,.75,.2,1) both; }
+
+/* ── acto 4: la explosión de inteligencia ── */
+.fx { background: #05060f; color: #e8ecff; }
+.fx::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(900px 520px at 85% -10%, rgba(124,58,237,.34), transparent 60%), radial-gradient(760px 520px at -10% 115%, rgba(6,182,212,.24), transparent 60%); }
+.fx > :not(.src):not(.foot):not(canvas):not(aside) { position: relative; z-index: 1; }
+.fx .src, .fx .foot { z-index: 1; color: #8b93b8; }
+.fx canvas.bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.fx h2 { color: #fff; }
+.fx .lead { color: #aab3d6; }
+.fx p, .fx li { color: #d5dbf5; }
+.fx .card { background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.11); color: #e8ecff; backdrop-filter: blur(6px); }
+.fx .card h3 { color: #fff; }
+.fx .card p { color: #c3cbee; }
+.fx .note-box { background: rgba(255,255,255,.06); color: #e8ecff; border-left-color: var(--c, #5eead4); }
+.fx .glowc { border-top: 3px solid var(--c); box-shadow: 0 0 0 1px rgba(255,255,255,.03), 0 18px 50px -22px var(--c); }
+.grad { background: linear-gradient(90deg, #5eead4, #a78bfa 50%, #f472b6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fx-sep { justify-content: center; }
+.fx-num { font-size: 150px !important; background: linear-gradient(180deg, #a78bfa, rgba(167,139,250,0)); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+.fx-title { font-size: 76px !important; letter-spacing: -.03em; line-height: 1.02 !important; }
+.slide.on .fx-title { animation: titulo 1.4s cubic-bezier(.2,.75,.2,1) both; }
+.slide.on.fx-sep .lead { animation: subir 1s .6s both; }
+@keyframes titulo { from { opacity: 0; letter-spacing: .12em; filter: blur(12px); } to { opacity: 1; letter-spacing: -.03em; filter: none; } }
+.mega { font-family: 'Sora', 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 52px; line-height: 1; color: var(--c, #5eead4); text-shadow: 0 0 28px color-mix(in srgb, var(--c, #5eead4) 45%, transparent); margin-bottom: 8px; }
+.fx .card h3 + p, .fx .mega + p { margin-top: 4px; }
+.meter { position: relative; height: 10px; border-radius: 99px; background: rgba(255,255,255,.1); margin: 16px 0 22px; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #5eead4, #a78bfa); box-shadow: 0 0 18px #5eead4; }
+.slide.on .meter i { animation: llenar 1.6s .3s cubic-bezier(.2,.75,.2,1) both; }
+@keyframes llenar { from { width: 0; } }
+.meter b { position: absolute; top: 14px; transform: translateX(-50%); font-size: 11.5px; font-weight: 600; color: #8b93b8; white-space: nowrap; }
+.meter b::before { content: ''; position: absolute; left: 50%; top: -18px; width: 2px; height: 14px; background: rgba(255,255,255,.35); }
+/* bucle */
+.loopbox { flex: 1.05; display: flex; justify-content: center; }
+.loop { width: 100%; max-width: 470px; overflow: visible; }
+.loop .node { fill: #0b1030; stroke: rgba(255,255,255,.25); stroke-width: 1.5; }
+.loop .ico { font-size: 28px; text-anchor: middle; }
+.loop .lbl { fill: #c3cbee; font: 600 15px Inter, sans-serif; text-anchor: middle; }
+.loop .comet { fill: #fff; }
+.loop .ctr { fill: #fff; font: 800 46px Sora, sans-serif; text-anchor: middle; }
+.loop .ctr2 { fill: #8b93b8; font: 500 14px Inter, sans-serif; text-anchor: middle; letter-spacing: .08em; text-transform: uppercase; }
+.loop .ring { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.slide.on .loop .ring { animation: trazar 1.8s cubic-bezier(.6,0,.2,1) both; }
+@keyframes trazar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.quote { font-family: 'Sora', 'Inter', system-ui, sans-serif; font-size: 27px; font-weight: 700; line-height: 1.25; color: #fff; }
+.quote span { display: block; font: 500 15px Inter, sans-serif; color: #8b93b8; margin-top: 10px; letter-spacing: .06em; text-transform: uppercase; }
+/* horizonte */
+.hzwrap { flex: 1.45; min-width: 0; }
+.hzwrap svg, .fcwrap svg { width: 100%; height: auto; overflow: visible; }
+.hzside label { font-size: 17px; color: #d5dbf5; display: block; }
+.hzside label b { font-family: Sora, sans-serif; font-size: 24px; color: #f472b6; }
+.hzside input[type=range] { width: 100%; margin: 14px 0 10px; accent-color: #f472b6; }
+.hzbtn { display: flex; flex-wrap: wrap; gap: 6px; }
+.hzbtn button { font: 600 12.5px Inter, sans-serif; color: #c3cbee; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 99px; padding: 5px 10px; cursor: pointer; }
+.hzbtn button.on { background: #f472b6; color: #05060f; border-color: #f472b6; }
+.hzout { margin-top: 16px; display: grid; gap: 8px; }
+.hzout div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 12px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); font-size: 15px; color: #c3cbee; }
+.hzout div b { font-family: Sora, sans-serif; font-size: 19px; color: #fff; white-space: nowrap; }
+svg .ax { stroke: rgba(255,255,255,.12); stroke-width: 1; }
+svg .axt { fill: #8b93b8; font: 500 15px Inter, sans-serif; }
+svg .thr { stroke: rgba(251,191,36,.45); stroke-dasharray: 4 5; }
+svg .thrt { fill: #fbbf24; font: 600 15px Inter, sans-serif; }
+svg .meas { fill: none; stroke: #5eead4; stroke-width: 3; filter: drop-shadow(0 0 6px #5eead4); stroke-dasharray: 1; }
+svg .proj { fill: none; stroke: #f472b6; stroke-width: 3; stroke-dasharray: 8 7; filter: drop-shadow(0 0 7px #f472b6); }
+svg .pt { fill: #05060f; stroke: #5eead4; stroke-width: 2.5; }
+svg .ptl { fill: #e8ecff; font: 600 15px Inter, sans-serif; }
+svg .star { fill: #fbbf24; filter: drop-shadow(0 0 6px #fbbf24); }
+svg .hoyl { stroke: rgba(255,255,255,.5); stroke-dasharray: 2 4; }
+svg .hoyt { fill: #fff; font: 700 15px Inter, sans-serif; }
+.slide.on svg .meas { animation: trazar 1.8s .2s cubic-bezier(.6,0,.2,1) both; }
+.slide.on svg .pt, .slide.on svg .ptl { animation: aparecer .5s both; animation-delay: calc(.25s + var(--k, 0) * .22s); }
+.slide.on svg .proj { animation: aparecer 1s 1.9s both; }
+.slide.on svg .thr, .slide.on svg .thrt { animation: aparecer .8s 1.5s both; }
+svg .pulse { fill: #f472b6; transform-box: fill-box; transform-origin: center; animation: latir 1.6s infinite; }
+@keyframes latir { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
+/* previsiones */
+.fcwrap { flex: 1.3; min-width: 0; }
+svg .fcl { fill: none; stroke: #f472b6; stroke-width: 3.5; filter: drop-shadow(0 0 8px #f472b6); stroke-dasharray: 1; }
+svg .diag { stroke: rgba(255,255,255,.4); stroke-dasharray: 5 6; }
+svg .fcp { fill: #05060f; stroke: #f472b6; stroke-width: 3; }
+svg .fct { fill: #fff; font: 800 18px Sora, sans-serif; }
+svg .fcs { fill: #aab3d6; font: 500 14px Inter, sans-serif; }
+.slide.on svg .fcl { animation: trazar 2.2s .3s cubic-bezier(.6,0,.2,1) both; }
+.slide.on svg .fcp, .slide.on svg .fct, .slide.on svg .fcs { animation: aparecer .5s both; animation-delay: calc(.4s + var(--k, 0) * .5s); }
+/* combustible y dinero */
+.spark { width: 100%; height: 60px; margin-top: 10px; }
+.spark path { fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; filter: drop-shadow(0 0 6px var(--c)); }
+.slide.on .spark path { animation: trazar 1.6s .4s cubic-bezier(.6,0,.2,1) both; }
+.capex { display: grid; gap: 14px; margin-top: 14px; }
+.cx { display: grid; grid-template-columns: 56px 1fr 70px; align-items: center; gap: 12px; }
+.cx span { font: 700 18px Sora, sans-serif; color: #aab3d6; }
+.cx b { font: 800 30px Sora, sans-serif; color: #fff; text-align: right; }
+.cbar { height: 46px; border-radius: 10px; background: rgba(255,255,255,.05); overflow: hidden; }
+.cbar i { display: block; height: 100%; width: var(--w); border-radius: 10px; background: linear-gradient(90deg, #334155, #64748b); }
+.cx.hot .cbar i { background: linear-gradient(90deg, #a78bfa, #f472b6); box-shadow: 0 0 30px #f472b6; }
+.slide.on .cbar i { animation: llenar 1.5s .3s cubic-bezier(.2,.75,.2,1) both; }
+.slide.on .cx.hot .cbar i { animation-delay: .7s; }
+/* cronología */
+.tlx { position: relative; flex: 1; display: grid; grid-template-columns: repeat(9, 1fr); margin: 10px 0 40px; }
+.tlx .line { position: absolute; left: 0; right: 33.3%; top: 50%; height: 3px; background: linear-gradient(90deg, #5eead4, #a78bfa); box-shadow: 0 0 14px #a78bfa; }
+.tlx .line.fut { left: 66.7%; right: 0; background: repeating-linear-gradient(90deg, #f472b6 0 10px, transparent 10px 18px); box-shadow: none; }
+.slide.on .tlx .line:not(.fut) { animation: crecer 1.6s cubic-bezier(.6,0,.2,1) both; transform-origin: left; }
+.slide.on .tlx .line.fut { animation: aparecer 1s 1.4s both; }
+@keyframes crecer { from { transform: scaleX(0); } }
+.tlx .it { position: relative; }
+.tlx .it i { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -6.5px 0 0 -8px; border-radius: 50%; background: #5eead4; box-shadow: 0 0 14px #5eead4; }
+.tlx .it.fut i { background: #05060f; border: 2.5px solid #f472b6; box-shadow: 0 0 12px #f472b6; }
+.tlx .it.hoy i { background: #fbbf24; box-shadow: 0 0 0 0 rgba(251,191,36,.7); animation: faro 1.8s infinite; }
+@keyframes faro { 0% { box-shadow: 0 0 0 0 rgba(251,191,36,.7); } 100% { box-shadow: 0 0 0 22px rgba(251,191,36,0); } }
+.tlx .tx { position: absolute; left: -42%; right: -42%; font-size: 13.5px; line-height: 1.3; color: #c3cbee; padding: 10px; border-radius: 10px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.1); }
+.tlx .tx { font-size: 14px; }
+.tlx .tx b { display: block; font: 700 13px Sora, sans-serif; color: #5eead4; margin-bottom: 3px; }
+.tlx .it.fut .tx { border-style: dashed; border-color: rgba(244,114,182,.5); }
+.tlx .it.fut .tx b { color: #f472b6; }
+.tlx .it.hoy .tx b { color: #fbbf24; }
+.tlx .up .tx { bottom: calc(50% + 22px); }
+.tlx .dn .tx { top: calc(50% + 22px); }
+.slide.on .tlx .it { animation: subir .55s both; animation-delay: calc(.3s + var(--k) * .17s); }
+.ico2 { font-size: 30px; display: block; margin-bottom: 6px; }
+/* modo lectura y movimiento reducido */
+body.lectura .slide { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+body.lectura .fx-title { font-size: 40px !important; }
+body.lectura .tlx { display: block; margin: 0; }
+body.lectura .tlx .line { display: none; }
+body.lectura .tlx .it { margin-bottom: 10px; }
+body.lectura .tlx .it i { display: none; }
+body.lectura .tlx .tx { position: static; }
+body.lectura .loopbox, body.lectura .hzwrap, body.lectura .fcwrap { width: 100%; }
+body.lectura .cx { grid-template-columns: 46px 1fr 60px; }
+@media (prefers-reduced-motion: reduce) { .slide, .slide * { transition: none !important; animation: none !important; } }
+
+.mapa.v3 { align-self: flex-start; margin-top: 18px; }
+.mapa.v3 a { font-size: 13.5px; padding: 2px 4px; }
+.mapa.v3 { grid-template-columns: 1fr 2fr 1.05fr 1fr; gap: 12px; }
+.mapa .pila { display: grid; gap: 12px; align-content: start; }
+.cmp .brow { grid-template-columns: 230px 1fr 64px; font-size: 15.5px; margin: 5px 0; }
+.cmp .btrack { height: 18px; }
+.cmp .lg { display: flex; gap: 18px; font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+.cmp .lg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.slide.on .bfill { animation: llenar 1.3s .25s cubic-bezier(.2,.75,.2,1) both; }
+.blk h3.lbl { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--c); margin: 0 0 6px; }
+.blk p.prob { font-size: 19px; line-height: 1.4; }
+.blk ul.hace { margin: 4px 0 0; padding-left: 1.1em; font-size: 17px; }
+.blk ul.hace li { margin: 3px 0; }
+.turno { display: grid; gap: 10px; }
+.turno div { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: center; font-size: 17.5px; line-height: 1.3; }
+.reloj { position: absolute; right: 72px; top: 54px; font: 800 18px Sora, sans-serif; color: var(--c); border: 2px solid var(--c); border-radius: 99px; padding: 4px 14px; }
+.bloom { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; }
+.bloom div { border-radius: 10px 10px 4px 4px; color: #fff; padding: 10px 8px; font-size: 13.5px; line-height: 1.3; }
+.bloom div b { display: block; font: 700 15px Sora, sans-serif; margin-bottom: 4px; }
+.refs { columns: 2; column-gap: 34px; font-size: 13.2px; line-height: 1.38; padding-left: 1.2em; margin: 0; }
+.refs li { margin: 0 0 5px !important; break-inside: avoid; font-size: 14.2px !important; line-height: 1.35 !important; }
+.refs a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="nav"><button id="prev" aria-label="Anterior">‹</button><span id="count"></span><button id="next" aria-label="Siguiente">›</button></div>
+<div id="ui">
+  <button id="bNotas" title="Notas (N)">Notas</button>
+  <button id="bFull" title="Pantalla completa (F)">Pantalla completa</button>
+  <a href="../">Portal del curso</a>
+</div>
+
+<main id="stage">
+
+
+<section class="slide dark">
+  <div class="kicker" style="--c:#9cc0ff">Curso «Del prompt al DOI» · Study Abroad · Sesión 2 · Lunes 7 de diciembre de 2026</div>
+  <h2 style="font-size:66px;max-width:1050px;margin-top:40px">Del programa a la calificación</h2>
+  <p class="lead" style="font-size:25px;max-width:900px">Cinco aplicaciones encadenadas sobre tu propia asignatura: de la guía docente al examen, la norma de uso de IA y la evaluación de un trabajo.</p>
+  <p style="font-size:18px;color:#c9d3e6">Fernando Borrás Rocher · Universidad Miguel Hernández de Elche</p>
+  <div class="logos"><span style="font-size:16px;color:#c9d3e6">Del prompt al DOI · Study Abroad UMH</span></div>
+  <aside class="notes">Recordar que hoy se trabaja con material propio. Quien no lo haya traído, que use la asignatura que mejor recuerde. Pasa con las flechas o deslizando; la tecla N abre estas notas y F, la pantalla completa.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker">El recorrido de hoy</div>
+  <h2>Una cadena, no cinco demostraciones</h2>
+  <p class="lead">La salida de cada aplicación es la entrada de la siguiente. Al final de la sesión tendrás el ciclo completo de una asignatura.</p>
+  <div class="body"><div class="flow"><div class="card" style="border-top:4px solid #6ea0ff"><span class="step-n" style="--c:#6ea0ff;margin:0 auto 8px">1</span><h3><a href="https://fborrasumh.github.io/sillabusAI/" target="_blank" rel="noopener"><b>SyllabusAI</b></a></h3><p style="font-size:15.5px;margin-top:6px">Tu guía docente, con resultados de aprendizaje</p></div><div class="arr">→</div><div class="card" style="border-top:4px solid #f59e0b"><span class="step-n" style="--c:#f59e0b;margin:0 auto 8px">2</span><h3><a href="https://fborrasumh.github.io/examforge/" target="_blank" rel="noopener"><b>ExamForge</b></a></h3><p style="font-size:15.5px;margin-top:6px">Un examen alineado con esos resultados</p></div><div class="arr">→</div><div class="card" style="border-top:4px solid #10b981"><span class="step-n" style="--c:#10b981;margin:0 auto 8px">3</span><h3><a href="https://fborrasumh.github.io/anticonvocatoria/" target="_blank" rel="noopener"><b>AntiConvocatorIA</b></a></h3><p style="font-size:15.5px;margin-top:6px">Auditoría de lo predecible que es</p></div><div class="arr">→</div><div class="card" style="border-top:4px solid #a855f7"><span class="step-n" style="--c:#a855f7;margin:0 auto 8px">4</span><h3><a href="https://fborrasumh.github.io/criteria/" target="_blank" rel="noopener"><b>CriterIA</b></a></h3><p style="font-size:15.5px;margin-top:6px">Qué uso de IA permites y cómo se declara</p></div><div class="arr">→</div><div class="card" style="border-top:4px solid #ec4899"><span class="step-n" style="--c:#ec4899;margin:0 auto 8px">5</span><h3><a href="https://fborrasumh.github.io/TFG_evaluator/" target="_blank" rel="noopener"><b>TFG Evaluator</b></a></h3><p style="font-size:15.5px;margin-top:6px">Evaluación de un trabajo real ya corregido</p></div></div></div>
+  <div class="note-box warn">Si te pierdes en un eslabón, <b>avisa antes de pasar al siguiente</b>: sin la salida anterior, el siguiente no tiene con qué trabajar.</div>
+  <aside class="notes">Insistir en el encadenado. Es lo que diferencia esta sesión de un catálogo de herramientas.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker">La idea que lo une</div>
+  <h2>Alineamiento constructivo: resultados, actividades y evaluación</h2>
+  <div class="body">
+    <div class="col">
+      <div class="flow">
+        <div class="card" style="border-top:4px solid #6ea0ff"><span class="ico">🎯</span><h3>Resultados de aprendizaje</h3><p style="font-size:15.5px">Qué sabrá hacer el estudiante, con un verbo observable.</p></div>
+        <div class="arr">⇄</div>
+        <div class="card" style="border-top:4px solid #a855f7"><span class="ico">🛠️</span><h3>Actividades</h3><p style="font-size:15.5px">Lo que hace para conseguirlo, con o sin IA.</p></div>
+        <div class="arr">⇄</div>
+        <div class="card" style="border-top:4px solid #f59e0b"><span class="ico">📝</span><h3>Evaluación</h3><p style="font-size:15.5px">La prueba de que lo ha conseguido.</p></div>
+      </div>
+      <p style="margin-top:22px">John Biggs lo formuló en 1996: el estudiante aprende lo que la evaluación le pide, así que <b>la evaluación tiene que pedir lo que dicen los resultados</b>. Las cinco apps de hoy recorren esa cadena.</p>
+    </div>
+    <div class="col narrow">
+      <div class="card"><h3>¿Puede ayudar la IA?</h3><p style="margin-top:6px">En un curso de posgrado de gestión de proyectos, ChatGPT propuso por sí solo los resultados de aprendizaje, las evaluaciones con sus pesos y la correspondencia entre ambos.</p><p style="margin-top:8px">Los autores concluyen que <b>ahorra tiempo de diseño</b>, pero que el profesorado tiene que revisar y adaptar el resultado.</p></div>
+    </div>
+  </div>
+  <div class="src">Biggs J. Enhancing teaching through constructive alignment. High Educ 1996;32:347-364 · Pereira E, Nsair S, Pereira LR, Grant K. Int J Educ Technol High Educ 2024, doi:10.1186/s41239-024-00457-2.</div>
+  <aside class="notes">Esta es la teoría que da sentido al encadenado. Si los resultados de aprendizaje están mal redactados, el examen mide otra cosa y la evaluación del trabajo no tiene a qué agarrarse. Por eso empezamos por la guía docente.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker">Cómo funcionan los 30 minutos</div>
+  <h2>El mismo reloj para las cinco</h2>
+  <div class="body">
+    <div class="cards c4">
+      <div class="card"><div class="n-big" style="--c:var(--sub)">5 min</div><h3>Qué problema resuelve</h3><p>Por qué esta aplicación y no un chatbot genérico.</p></div>
+      <div class="card"><div class="n-big" style="--c:var(--accent)">10 min</div><h3>Demostración guiada</h3><p>Con un caso real, en pantalla, paso a paso.</p></div>
+      <div class="card"><div class="n-big" style="--c:var(--warn)">10 min</div><h3>Manos a la obra</h3><p>Con tu material: tu asignatura, tu examen, tu trabajo.</p></div>
+      <div class="card"><div class="n-big" style="--c:var(--ok)">5 min</div><h3>Qué te llevas</h3><p>El entregable y los límites de lo que acabas de generar.</p></div>
+    </div>
+  </div>
+  <div class="note-box">Después de cada bloque, una diapositiva con <b>lo que dice la investigación</b>: para saber dónde se puede fiar uno de la herramienta y dónde no.</div>
+  <aside class="notes">Ser estricto con el reloj: si se alarga la demostración, se come el tiempo de práctica, que es el que vale. Las diapositivas de evidencia se comentan en un par de minutos; están para quien quiera profundizar después.</aside>
+</section>
+
+<section class="slide dark sep" style="--c:#6ea0ff">
+  <div class="num">1</div>
+  <h2>SyllabusAI</h2>
+  <p class="lead">La guía docente como punto de partida de todo lo demás.</p>
+  <p style="font-size:18px;color:#c9d3e6;margin-top:6px">30 minutos · <a href="https://fborrasumh.github.io/sillabusAI/" target="_blank" rel="noopener"><b style="color:#6ea0ff">Abrir SyllabusAI ↗</b></a></p>
+  
+</section>
+
+<section class="slide blk" style="--c:#6ea0ff">
+  <div class="kicker" style="--c:#6ea0ff">Bloque 1 · SyllabusAI</div>
+  <h2><a href="https://fborrasumh.github.io/sillabusAI/" target="_blank" rel="noopener"><b>SyllabusAI</b></a> paso a paso</h2>
+  <span class="reloj">30 min</span>
+  <div class="body" style="align-items:stretch;gap:28px">
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="border-top:4px solid var(--c)"><h3 class="lbl">El problema</h3><p class="prob">Redactar competencias y resultados de aprendizaje coherentes entre sí lleva horas, y el documento que sale rara vez se vuelve a usar durante el curso.</p></div>
+      <div class="card"><h3 class="lbl">Lo que hace</h3><ul class="hace"><li>Redacta la guía a partir del área, el curso y los créditos.</li><li>Alinea competencias, resultados y sistema de evaluación.</li><li>Deja los resultados en una lista reutilizable.</li></ul></div>
+    </div>
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="flex:1"><h3 class="lbl">Tu turno</h3><div class="turno" style="margin-top:8px"><div><span class="step-n" style="--c:#6ea0ff">1</span><span>Genera la guía de una asignatura que impartas de verdad.</span></div><div><span class="step-n" style="--c:#6ea0ff">2</span><span>Compara los resultados de aprendizaje con los de tu guía actual.</span></div><div><span class="step-n" style="--c:#6ea0ff">3</span><span>Guarda la lista: la vas a necesitar en el bloque siguiente.</span></div></div></div>
+      <div class="note-box warn"><b>Cuidado:</b> una guía docente tiene efectos administrativos. Lo que salga es un borrador para ti, no un documento para subir sin leer.</div>
+    </div>
+  </div>
+  <aside class="notes">Pedirles que guarden la lista de resultados de aprendizaje. Sin ella, ExamForge trabaja a ciegas.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker" style="--c:#6ea0ff">Bloque 1 · Lo que dice la investigación</div>
+  <h2>Un buen resultado de aprendizaje se puede evaluar</h2>
+  <div class="body">
+    <div class="col">
+      <div class="bloom"><div style="background:#94a3b8;height:90px"><b>Recordar</b>define, enumera, identifica</div><div style="background:#60a5fa;height:115px"><b>Comprender</b>explica, resume, clasifica</div><div style="background:#34d399;height:140px"><b>Aplicar</b>calcula, resuelve, usa</div><div style="background:#f59e0b;height:165px"><b>Analizar</b>compara, distingue, interpreta</div><div style="background:#ef4444;height:190px"><b>Evaluar</b>justifica, valora, critica</div><div style="background:#a855f7;height:215px"><b>Crear</b>diseña, formula, propone</div></div>
+      <p style="font-size:14px;color:var(--muted);margin-top:6px">Taxonomía de Bloom revisada (Anderson y Krathwohl): seis procesos cognitivos, de menor a mayor exigencia, con verbos observables.</p>
+    </div>
+    <div class="col narrow">
+      <div class="card"><h3>Revisa cada resultado</h3><p style="margin-top:6px">✓ Un verbo observable (no «conocer» ni «entender»).<br>✓ Un contenido concreto.<br>✓ Un contexto o un criterio de logro.<br>✓ Varios niveles, no solo recordar y comprender.</p></div>
+      <div class="note-box" style="margin-top:12px">Los modelos detectan bien si un resultado cumple los criterios SMART y lo explican con argumentos; aun así, la decisión final es tuya.</div>
+    </div>
+  </div>
+  <div class="src">Krathwohl DR. A revision of Bloom's taxonomy: an overview. Theory Pract 2002;41(4):212-218 · Fabiyi SD. What can ChatGPT not do in education? Evaluating its effectiveness in assessing educational learning outcomes. Innov Educ Teach Int 2024.</div>
+  <aside class="notes">Ejercicio rápido: que cada uno mire sus resultados y cuente cuántos empiezan por «conocer» o «comprender». Esos son los que el examen no podrá medir bien. El nivel cognitivo de los resultados es lo que luego ExamForge tiene que respetar.</aside>
+</section>
+
+<section class="slide dark sep" style="--c:#f59e0b">
+  <div class="num">2</div>
+  <h2>ExamForge</h2>
+  <p class="lead">Un examen que evalúa lo que dijiste que ibas a evaluar.</p>
+  <p style="font-size:18px;color:#c9d3e6;margin-top:6px">30 minutos · <a href="https://fborrasumh.github.io/examforge/" target="_blank" rel="noopener"><b style="color:#f59e0b">Abrir ExamForge ↗</b></a></p>
+  
+</section>
+
+<section class="slide blk" style="--c:#f59e0b">
+  <div class="kicker" style="--c:#f59e0b">Bloque 2 · ExamForge</div>
+  <h2><a href="https://fborrasumh.github.io/examforge/" target="_blank" rel="noopener"><b>ExamForge</b></a> paso a paso</h2>
+  <span class="reloj">30 min</span>
+  <div class="body" style="align-items:stretch;gap:28px">
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="border-top:4px solid var(--c)"><h3 class="lbl">El problema</h3><p class="prob">Los exámenes se escriben desde el temario, no desde los resultados de aprendizaje, y por eso acaban midiendo memoria en asignaturas que dicen evaluar criterio.</p></div>
+      <div class="card"><h3 class="lbl">Lo que hace</h3><ul class="hace"><li>Construye preguntas ancladas a cada resultado de aprendizaje.</li><li>Mezcla tipos de pregunta y niveles cognitivos.</li><li>Devuelve la tabla de correspondencia pregunta-resultado.</li></ul></div>
+    </div>
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="flex:1"><h3 class="lbl">Tu turno</h3><div class="turno" style="margin-top:8px"><div><span class="step-n" style="--c:#f59e0b">1</span><span>Pega los resultados de aprendizaje del bloque anterior.</span></div><div><span class="step-n" style="--c:#f59e0b">2</span><span>Genera un examen y revisa la tabla de correspondencia.</span></div><div><span class="step-n" style="--c:#f59e0b">3</span><span>Localiza el resultado que ninguna pregunta llega a medir.</span></div></div></div>
+      <div class="note-box warn"><b>Cuidado:</b> revisa siempre las respuestas correctas. En preguntas de cálculo, el modelo se equivoca con naturalidad y aplomo.</div>
+    </div>
+  </div>
+  <aside class="notes">El momento revelador suele ser la tabla de correspondencia: casi siempre hay un resultado sin ninguna pregunta.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker" style="--c:#f59e0b">Bloque 2 · Lo que dice la investigación</div>
+  <h2>Preguntas generadas por IA: rápidas, pero más fáciles</h2>
+  <div class="body" style="gap:34px">
+    <div class="col">
+      <p style="font-size:16px;margin-bottom:10px">Examen de alto nivel en Medicina de Urgencias: 100 preguntas de GPT-4o frente a 100 de expertos, respondidas por los mismos candidatos.</p>
+      <div class="cmp"><div class="lg"><span><i style="background:#f59e0b"></i>GPT-4o</span><span><i style="background:#64748b"></i>Expertos</span></div><div class="brow"><span>Preguntas de orden superior (aplicar, analizar)</span><div><div class="btrack" style="margin-bottom:3px"><div class="bfill" style="width:16.0%;--c:#f59e0b"></div></div><div class="btrack"><div class="bfill" style="width:44.0%;--c:#64748b"></div></div></div><span class="bval">16 %<br>44 %</span></div><div class="brow"><span>Con algún defecto de redacción</span><div><div class="btrack" style="margin-bottom:3px"><div class="bfill" style="width:37.0%;--c:#f59e0b"></div></div><div class="btrack"><div class="bfill" style="width:35.0%;--c:#64748b"></div></div></div><span class="bval">37 %<br>35 %</span></div><div class="brow"><span>Con varias respuestas correctas o ninguna</span><div><div class="btrack" style="margin-bottom:3px"><div class="bfill" style="width:11.0%;--c:#f59e0b"></div></div><div class="btrack"><div class="bfill" style="width:1.0%;--c:#64748b"></div></div></div><span class="bval">11 %<br>1 %</span></div><div class="brow"><span>Con un nivel de dificultad inadecuado</span><div><div class="btrack" style="margin-bottom:3px"><div class="bfill" style="width:14.0%;--c:#f59e0b"></div></div><div class="btrack"><div class="bfill" style="width:1.0%;--c:#64748b"></div></div></div><span class="bval">14 %<br>1 %</span></div></div>
+    </div>
+    <div class="col narrow">
+      <div class="card" style="border-top:4px solid var(--ok)"><div class="n-big" style="--c:var(--ok)">−75 %</div><p>de tiempo: 24,5 horas-persona frente a 96. Escribir las preguntas, 2 horas frente a 71.</p></div>
+      <div class="note-box warn" style="margin-top:12px">La IA tiende a <b>recordar y comprender</b> (84 % de sus preguntas). Revisa el nivel cognitivo y la clave de cada pregunta: es lo que ExamForge te deja hacer con la tabla de correspondencia.</div>
+    </div>
+  </div>
+  <div class="src">Law AKK, So J, Lui CT et al. AI versus human-generated multiple-choice questions for medical education: a cohort study in a high-stakes examination. BMC Med Educ 2025;25:208 · Haladyna TM, Downing SM, Rodriguez MC. Appl Meas Educ 2002;15(3):309-333 (guía de redacción de preguntas).</div>
+  <aside class="notes">Lo interesante: los defectos de redacción son parecidos (37 frente a 35), pero de distinto tipo. Los humanos cometen errores de ortografía; la IA, errores de contenido, como preguntas con dos respuestas correctas. La discriminación fue similar (0,22 frente a 0,26) y las preguntas de la IA resultaron más fáciles (índice 0,78 frente a 0,69). Conclusión de los autores: IA para el primer borrador y revisión experta siempre.</aside>
+</section>
+
+<section class="slide dark sep" style="--c:#10b981">
+  <div class="num">3</div>
+  <h2>AntiConvocatorIA</h2>
+  <p class="lead">Cuánto de tu examen se puede aprobar mirando los anteriores.</p>
+  <p style="font-size:18px;color:#c9d3e6;margin-top:6px">30 minutos · <a href="https://fborrasumh.github.io/anticonvocatoria/" target="_blank" rel="noopener"><b style="color:#10b981">Abrir AntiConvocatorIA ↗</b></a></p>
+  
+</section>
+
+<section class="slide blk" style="--c:#10b981">
+  <div class="kicker" style="--c:#10b981">Bloque 3 · AntiConvocatorIA</div>
+  <h2><a href="https://fborrasumh.github.io/anticonvocatoria/" target="_blank" rel="noopener"><b>AntiConvocatorIA</b></a> paso a paso</h2>
+  <span class="reloj">30 min</span>
+  <div class="body" style="align-items:stretch;gap:28px">
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="border-top:4px solid var(--c)"><h3 class="lbl">El problema</h3><p class="prob">Después de varias convocatorias, los exámenes se parecen entre sí más de lo que creemos, y los estudiantes lo detectan antes que el profesor.</p></div>
+      <div class="card"><h3 class="lbl">Lo que hace</h3><ul class="hace"><li>Mide la previsibilidad frente a convocatorias anteriores.</li><li>Sortea de nuevo con deuda de rotación por tema.</li><li>Mantiene la dificultad al cambiar los enunciados.</li></ul></div>
+    </div>
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="flex:1"><h3 class="lbl">Tu turno</h3><div class="turno" style="margin-top:8px"><div><span class="step-n" style="--c:#10b981">1</span><span>Audita el examen que acabas de generar.</span></div><div><span class="step-n" style="--c:#10b981">2</span><span>Mira qué temas llevan repitiéndose sin querer.</span></div><div><span class="step-n" style="--c:#10b981">3</span><span>Vuelve a sortear y compara la dificultad de las dos versiones.</span></div></div></div>
+      <div class="note-box warn"><b>Cuidado:</b> la deuda de rotación es una herramienta, no una norma. Un tema nuclear puede y debe repetirse todos los años.</div>
+    </div>
+  </div>
+  <aside class="notes">Si alguien trae exámenes de convocatorias pasadas, usar los suyos: el efecto es mucho mayor.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker" style="--c:#10b981">Bloque 3 · Lo que dice la investigación</div>
+  <h2>Repetir preguntas conocidas abarata el examen</h2>
+  <div class="body" style="gap:34px">
+    <div class="col">
+      <p style="font-size:16px;margin-bottom:10px">Índice de facilidad (proporción de aciertos) en los exámenes de una facultad de Medicina de Berlín, 2017-2019.</p>
+      <div class="cmp">
+        <div class="brow"><span>Preguntas nuevas</span><div class="btrack"><div class="bfill" style="width:66%;--c:#64748b"></div></div><span class="bval">0,66</span></div>
+        <div class="brow"><span>Reutilizadas, no publicadas</span><div class="btrack"><div class="bfill" style="width:71%;--c:#34d399"></div></div><span class="bval">0,71</span></div>
+        <div class="brow"><span>Reutilizadas y ya publicadas</span><div class="btrack"><div class="bfill" style="width:83%;--c:#ef4444"></div></div><span class="bval">0,83</span></div>
+      </div>
+      <p style="margin-top:14px">Respecto a su primer uso, las preguntas reutilizadas que no habían circulado apenas cambiaron (−0,01). Las que ya conocían los estudiantes se volvieron <b>0,11 más fáciles</b>.</p>
+    </div>
+    <div class="col narrow">
+      <div class="card"><h3>La evaluación dirige el estudio</h3><p style="margin-top:6px">Si el examen es previsible, los estudiantes preparan el examen, no la asignatura: con exámenes tipo test predominan los enfoques superficiales; con trabajos, los profundos.</p></div>
+      <div class="note-box ok" style="margin-top:12px">Practicar con exámenes anteriores <b>sí ayuda a aprender</b> (efecto de la práctica de recuperación), siempre que el examen nuevo pida aplicar, no reconocer.</div>
+    </div>
+  </div>
+  <div class="src">Appelhaus S, Werner S, Grosse P, Kämmer JE. Med Educ Online 2023;28:2143298 · Scouller K. High Educ 1998;35:453-472 · Roediger HL, Karpicke JD. Psychol Sci 2006;17(3):249-255.</div>
+  <aside class="notes">Es exactamente lo que mide AntiConvocatorIA: cuánto de tu examen se responde de memoria por haber visto los anteriores. El matiz importante: repetir no es malo en sí. Lo malo es que el examen se pueda aprobar reconociendo preguntas en vez de aplicando lo aprendido.</aside>
+</section>
+
+<section class="slide dark sep" style="--c:#a855f7">
+  <div class="num">4</div>
+  <h2>CriterIA</h2>
+  <p class="lead">Decir qué uso de IA permites, en vez de prohibirlo en general.</p>
+  <p style="font-size:18px;color:#c9d3e6;margin-top:6px">30 minutos · <a href="https://fborrasumh.github.io/criteria/" target="_blank" rel="noopener"><b style="color:#a855f7">Abrir CriterIA ↗</b></a></p>
+  
+</section>
+
+<section class="slide blk" style="--c:#a855f7">
+  <div class="kicker" style="--c:#a855f7">Bloque 4 · CriterIA</div>
+  <h2><a href="https://fborrasumh.github.io/criteria/" target="_blank" rel="noopener"><b>CriterIA</b></a> paso a paso</h2>
+  <span class="reloj">30 min</span>
+  <div class="body" style="align-items:stretch;gap:28px">
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="border-top:4px solid var(--c)"><h3 class="lbl">El problema</h3><p class="prob">«No se puede usar IA» no es una norma aplicable: nadie sabe dónde está la frontera, el profesor no puede comprobarla y el estudiante no puede declararla.</p></div>
+      <div class="card"><h3 class="lbl">Lo que hace</h3><ul class="hace"><li>Sitúa la actividad en cinco niveles de uso permitido.</li><li>Genera la declaración de uso que firma el estudiante.</li><li>Propone cómo verificar las referencias que aporte.</li></ul></div>
+    </div>
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="flex:1"><h3 class="lbl">Tu turno</h3><div class="turno" style="margin-top:8px"><div><span class="step-n" style="--c:#a855f7">1</span><span>Elige una actividad concreta de tu asignatura.</span></div><div><span class="step-n" style="--c:#a855f7">2</span><span>Fija su nivel y redacta la norma que pondrás en la guía.</span></div><div><span class="step-n" style="--c:#a855f7">3</span><span>Genera la declaración que acompañará a la entrega.</span></div></div></div>
+      <div class="note-box warn"><b>Cuidado:</b> la declaración solo funciona si la lees. Si nadie la revisa nunca, se convierte en una casilla más.</div>
+    </div>
+  </div>
+  <aside class="notes">Aquí suele salir el debate. Reservar tiempo: es la conversación más útil de la sesión.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker" style="--c:#a855f7">Bloque 4 · Lo que dice la investigación</div>
+  <h2>Niveles de uso en vez de prohibición, y referencias comprobadas</h2>
+  <div class="body" style="gap:34px">
+    <div class="col">
+      <div class="card" style="border-top:4px solid #a855f7"><h3>Escala de evaluación con IA (AIAS)</h3><p style="margin-top:6px">Cinco niveles, de «sin IA» a «exploración con IA», para hablar con el estudiantado de qué uso es adecuado en cada tarea. Se usa en <b>más de una docena de países</b> y está traducida a al menos 12 idiomas. Es la base de los niveles de CriterIA.</p></div>
+      <div class="note-box" style="margin-top:12px">Los detectores no sirven como prueba (sesión 1): por eso la apuesta es <b>diseñar la tarea y pedir una declaración</b>, no vigilar.</div>
+    </div>
+    <div class="col">
+      <p style="font-size:16px;margin-bottom:8px">Referencias inventadas en revisiones bibliográficas escritas por ChatGPT (636 citas, 42 temas).</p>
+      <div class="cmp">
+        <div class="brow"><span>GPT-3.5: inventadas</span><div class="btrack"><div class="bfill" style="width:55%;--c:#ef4444"></div></div><span class="bval">55 %</span></div>
+        <div class="brow"><span>GPT-4: inventadas</span><div class="btrack"><div class="bfill" style="width:18%;--c:#f59e0b"></div></div><span class="bval">18 %</span></div>
+        <div class="brow"><span>GPT-4: reales con errores</span><div class="btrack"><div class="bfill" style="width:24%;--c:#a855f7"></div></div><span class="bval">24 %</span></div>
+      </div>
+      <p style="margin-top:12px;font-size:16.5px">Los modelos actuales fallan menos, pero no cero. Por eso CriterIA <b>comprueba cada referencia en Crossref</b> en lugar de fiarse del formato.</p>
+    </div>
+  </div>
+  <div class="src">Perkins M, Furze L, Roe J, MacVaugh J. J Univ Teach Learn Pract 2024;21(6) · Perkins M, Roe J, Furze L. The AI Assessment Scale revisited. arXiv:2412.09029 · Walters WH, Wilder EI. Sci Rep 2023;13:14045.</div>
+  <aside class="notes">Recuerda la demostración de la sesión 1: una referencia inventada con un formato impecable. La declaración de uso más la verificación de referencias convierten una norma imposible de comprobar en una que sí se puede revisar.</aside>
+</section>
+
+<section class="slide dark sep" style="--c:#ec4899">
+  <div class="num">5</div>
+  <h2>TFG Evaluator</h2>
+  <p class="lead">El mismo trabajo, visto desde el otro lado de la mesa.</p>
+  <p style="font-size:18px;color:#c9d3e6;margin-top:6px">30 minutos · <a href="https://fborrasumh.github.io/TFG_evaluator/" target="_blank" rel="noopener"><b style="color:#ec4899">Abrir TFG Evaluator ↗</b></a></p>
+  
+</section>
+
+<section class="slide blk" style="--c:#ec4899">
+  <div class="kicker" style="--c:#ec4899">Bloque 5 · TFG Evaluator</div>
+  <h2><a href="https://fborrasumh.github.io/TFG_evaluator/" target="_blank" rel="noopener"><b>TFG Evaluator</b></a> paso a paso</h2>
+  <span class="reloj">30 min</span>
+  <div class="body" style="align-items:stretch;gap:28px">
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="border-top:4px solid var(--c)"><h3 class="lbl">El problema</h3><p class="prob">Evaluar un trabajo largo con criterios explícitos y comentarios útiles cuesta horas, y la nota varía según el día y el orden en que se corrige.</p></div>
+      <div class="card"><h3 class="lbl">Lo que hace</h3><ul class="hace"><li>Evalúa por criterios con razonamiento encadenado.</li><li>Ancla cada comentario al fragmento que lo motiva.</li><li>Protege frente a instrucciones ocultas en el propio trabajo.</li></ul></div>
+    </div>
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="flex:1"><h3 class="lbl">Tu turno</h3><div class="turno" style="margin-top:8px"><div><span class="step-n" style="--c:#ec4899">1</span><span>Sube un trabajo tuyo ya corregido y anonimizado.</span></div><div><span class="step-n" style="--c:#ec4899">2</span><span>Compara la evaluación con la nota que pusiste tú.</span></div><div><span class="step-n" style="--c:#ec4899">3</span><span>Discute las diferencias: suelen señalar un criterio mal definido.</span></div></div></div>
+      <div class="note-box warn"><b>Cuidado:</b> la nota la pones tú. Esto es un segundo lector que no se cansa, no un corrector automático.</div>
+    </div>
+  </div>
+  <aside class="notes">El contraste con su propia nota es lo que engancha. Preguntar en voz alta cuántos coinciden.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker" style="--c:#ec4899">Bloque 5 · Lo que dice la investigación</div>
+  <h2>Ni los humanos ni la IA puntúan igual</h2>
+  <div class="body" style="gap:28px">
+    <div class="cards c3">
+      <div class="card" style="border-top:4px solid #64748b"><div class="n-big" style="--c:#64748b">9 de 20</div><h3>Los humanos</h3><p>trabajos fueron calificados como el mejor y el peor por distintos evaluadores con experiencia (24 docentes, 4 disciplinas). Solo uno recibió la misma posición de todos.</p></div>
+      <div class="card" style="border-top:4px solid #ec4899"><div class="n-big" style="--c:#ec4899">0,30-0,80</div><h3>La IA</h3><p>es el rango de acuerdo entre modelos y evaluadores humanos en los estudios de 2022-2025, muy variable. En ensayos universitarios de psicología en italiano, el acuerdo fue bajo.</p></div>
+      <div class="card" style="border-top:4px solid var(--warn)"><div class="n-big" style="--c:var(--warn)">3 sesgos</div><h3>El juez artificial</h3><p>Los modelos que evalúan prefieren la respuesta presentada primero, la más larga y la suya propia. Una rúbrica explícita y citar el fragmento los reducen.</p></div>
+    </div>
+  </div>
+  <div class="note-box ok">Por eso TFG Evaluator usa <b>tres evaluadores y una síntesis</b>, ancla cada comentario a una cita literal del trabajo y deja la nota final al profesor: un segundo lector, no un sustituto.</div>
+  <div class="src">Bloxham S, den Outer B, Hudson J, Price M. Assess Eval High Educ 2016;41(3):466-481 · Li H et al. arXiv:2512.14561 (síntesis, 2025) · Gaggioli A et al. arXiv:2508.02442 (2025) · Zheng L et al. NeurIPS 2023, arXiv:2306.05685.</div>
+  <aside class="notes">El estudio de Bloxham es la mejor forma de empezar la discusión: no hay una nota «correcta» para un trabajo complejo, ni siquiera entre expertos. Las diferencias entre tu nota y la de la app suelen revelar un criterio de la rúbrica que cada uno interpreta a su manera. Ese es el aprendizaje del bloque.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker">Lo que te llevas</div>
+  <h2>Cinco piezas que encajan entre sí</h2>
+  <p class="lead">Todo lo generado hoy es tuyo y se descarga. Nada queda en un servidor del curso.</p>
+  <div class="body">
+    <div class="cards c3">
+      <div class="card"><h3>📘 Una guía docente</h3><p>Con resultados de aprendizaje explícitos y reutilizables.</p></div>
+      <div class="card"><h3>📝 Un examen alineado</h3><p>Con su tabla de correspondencia y su versión re-sorteada.</p></div>
+      <div class="card"><h3>⚖️ Una norma de uso de IA</h3><p>Redactada para una actividad concreta, con su declaración.</p></div>
+      <div class="card"><h3>🔍 Una evaluación contrastada</h3><p>Y la conversación que abre sobre tus propios criterios.</p></div>
+      <div class="card"><h3>🧭 Cinco claves de lectura</h3><p>Dónde falla cada herramienta y qué hay que revisar siempre.</p></div>
+      <div class="card"><h3>🎓 Una asignatura entera</h3><p>Recorrida de principio a fin en dos horas y media.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Cerrar recordando que la sesión 3 hace lo mismo con la investigación.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker">Antes del lunes que viene</div>
+  <h2>La sesión 3 también se trae material de casa</h2>
+  <div class="body">
+    <div class="cards c3">
+      <div class="card"><span class="ico2" style="font-size:34px">📊</span><h3>Un conjunto de datos</h3><p>Un CSV o una hoja de cálculo tuya, aunque sea pequeña y esté sin limpiar.</p></div>
+      <div class="card"><span class="ico2" style="font-size:34px">📄</span><h3>Un manuscrito</h3><p>Un artículo tuyo, publicado o en borrador, en el formato que sea.</p></div>
+      <div class="card"><span class="ico2" style="font-size:34px">❓</span><h3>Una pregunta viva</h3><p>Algo que estés investigando ahora y sobre lo que no tengas la respuesta.</p></div>
+    </div>
+  </div>
+  <div class="note-box warn">Sin material propio, la sesión 3 se convierte en una demostración. <b>Con él, sales con un borrador.</b></div>
+  <aside class="notes">Repetirlo dos veces y ponerlo también por escrito en el aula virtual. Sesión 3: lunes 14 de diciembre, de 17:00 a 19:30, hora de España.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker">Para saber más</div>
+  <h2>Referencias</h2>
+  <div class="body" style="align-items:flex-start"><ol class="refs"><li>Appelhaus S, Werner S, Grosse P, Kämmer JE. Feedback, fairness, and validity: effects of disclosing and reusing multiple-choice questions in medical schools. Med Educ Online. 2023;28:2143298. <a target="_blank" rel="noopener" href="https://doi.org/10.1080/10872981.2022.2143298">doi:10.1080/10872981.2022.2143298</a></li><li>Biggs J. Enhancing teaching through constructive alignment. High Educ. 1996;32:347-364. <a target="_blank" rel="noopener" href="https://doi.org/10.1007/BF00138871">doi:10.1007/BF00138871</a></li><li>Bloxham S, den Outer B, Hudson J, Price M. Let's stop the pretence of consistent marking: exploring the multiple limitations of assessment criteria. Assess Eval High Educ. 2016;41(3):466-481. <a target="_blank" rel="noopener" href="https://doi.org/10.1080/02602938.2015.1024607">doi:10.1080/02602938.2015.1024607</a></li><li>Fabiyi SD. What can ChatGPT not do in education? Evaluating its effectiveness in assessing educational learning outcomes. Innov Educ Teach Int. 2024. <a target="_blank" rel="noopener" href="https://doi.org/10.1080/14703297.2024.2333395">doi:10.1080/14703297.2024.2333395</a></li><li>Gaggioli A, Casaburi G, Ercolani L, Collovà F et al. Assessing the reliability and validity of large language models for automated assessment of student essays in higher education. 2025. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2508.02442">arXiv:2508.02442</a></li><li>Haladyna TM, Downing SM, Rodriguez MC. A review of multiple-choice item-writing guidelines for classroom assessment. Appl Meas Educ. 2002;15(3):309-333.</li><li>Krathwohl DR. A revision of Bloom's taxonomy: an overview. Theory Pract. 2002;41(4):212-218. <a target="_blank" rel="noopener" href="https://doi.org/10.1207/s15430421tip4104_2">doi:10.1207/s15430421tip4104_2</a></li><li>Law AKK, So J, Lui CT et al. AI versus human-generated multiple-choice questions for medical education: a cohort study in a high-stakes examination. BMC Med Educ. 2025;25:208. <a target="_blank" rel="noopener" href="https://doi.org/10.1186/s12909-025-06796-6">doi:10.1186/s12909-025-06796-6</a></li><li>Li H, Chen CH, Fan K et al. Agreement between large language models and human raters in essay scoring: a research synthesis. 2025. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2512.14561">arXiv:2512.14561</a></li><li>Pereira E, Nsair S, Pereira LR, Grant K. Constructive alignment in a graduate-level project management course: an innovative framework using large language models. Int J Educ Technol High Educ. 2024. <a target="_blank" rel="noopener" href="https://doi.org/10.1186/s41239-024-00457-2">doi:10.1186/s41239-024-00457-2</a></li><li>Perkins M, Furze L, Roe J, MacVaugh J. The Artificial Intelligence Assessment Scale (AIAS): a framework for ethical integration of generative AI in educational assessment. J Univ Teach Learn Pract. 2024;21(6).</li><li>Perkins M, Roe J, Furze L. The AI Assessment Scale revisited: a framework for educational assessment. 2024. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2412.09029">arXiv:2412.09029</a></li><li>Roediger HL, Karpicke JD. Test-enhanced learning: taking memory tests improves long-term retention. Psychol Sci. 2006;17(3):249-255. <a target="_blank" rel="noopener" href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">doi:10.1111/j.1467-9280.2006.01693.x</a></li><li>Scouller K. The influence of assessment method on students' learning approaches: multiple choice question examination versus assignment essay. High Educ. 1998;35:453-472.</li><li>Walters WH, Wilder EI. Fabrication and errors in the bibliographic citations generated by ChatGPT. Sci Rep. 2023;13:14045. <a target="_blank" rel="noopener" href="https://doi.org/10.1038/s41598-023-41032-5">doi:10.1038/s41598-023-41032-5</a></li><li>Zheng L, Chiang WL, Sheng Y et al. Judging LLM-as-a-judge with MT-Bench and Chatbot Arena. NeurIPS 2023. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2306.05685">arXiv:2306.05685</a></li></ol></div>
+  <aside class="notes">Todas las referencias citadas en la sesión, con enlace cuando lo hay. Varias son preprints (arXiv) sin revisión por pares: se indica en cada caso.</aside>
+</section>
+
+<section class="slide dark">
+  <div class="kicker" style="--c:#9cc0ff">Para recordar</div>
+  <h2 style="font-size:52px;margin-top:30px;max-width:1050px">Resultados claros, examen alineado, uso declarado y la nota la pones tú.</h2>
+  <ul style="margin-top:20px;color:#dbe3f2">
+    <li>Todo lo que generan las apps es un borrador: revisa niveles cognitivos, claves y referencias.</li>
+    <li>Una norma de uso de IA concreta y verificable vale más que una prohibición general.</li>
+    <li>Trabajos de estudiantes: anonimiza antes de subirlos.</li>
+  </ul>
+  <p style="margin-top:22px;font-size:19px;color:#c9d3e6">Portal del curso, apps y materiales: <a href="../" style="color:#9cc0ff">fborrasumh.github.io/pdi_ia2027</a></p>
+</section>
+
+</main>
+<div id="notes"><b>Notas</b><span id="notesTxt"></span></div>
+
+<script>
+(() => {
+  'use strict';
+  const S = [...document.querySelectorAll('.slide')];
+  const stage = document.getElementById('stage');
+  let i = 0;
+
+  /* pie con número y notas también visibles en modo lectura */
+  S.forEach((s, k) => {
+    const f = document.createElement('div'); f.className = 'foot'; f.textContent = `${k + 1} / ${S.length}`; s.appendChild(f);
+    const n = s.querySelector('aside.notes');
+    if (n) { const d = document.createElement('div'); d.className = 'nota-lectura'; d.textContent = n.textContent; s.appendChild(d); }
+  });
+
+  const lectura = () => window.innerWidth < 820 || (window.innerHeight < 430 && window.innerWidth < 1000);
+  function fit() {
+    document.body.classList.toggle('lectura', lectura());
+    if (lectura()) return;
+    const sc = Math.min(window.innerWidth / 1280, (window.innerHeight - 8) / 720);
+    stage.style.transform = `translate(-50%, -50%) scale(${sc})`;
+  }
+  function go(n) {
+    const prev = i;
+    i = Math.max(0, Math.min(S.length - 1, n));
+    stage.classList.toggle('atras', i < prev);
+    S.forEach((s, k) => s.classList.toggle('on', k === i));
+    document.getElementById('count').textContent = `${i + 1} / ${S.length}`;
+    document.getElementById('prog').style.width = `${(i + 1) / S.length * 100}%`;
+    const nt = S[i].querySelector('aside.notes');
+    document.getElementById('notesTxt').textContent = nt ? nt.textContent : 'Sin notas en esta diapositiva.';
+    if (prev !== i) document.dispatchEvent(new CustomEvent('slide:leave', {detail: {el: S[prev]}}));
+    document.dispatchEvent(new CustomEvent('slide:enter', {detail: {el: S[i]}}));
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+  const notas = () => document.body.classList.toggle('notas');
+  const full = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('select, input, textarea') || lectura()) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(S.length - 1);
+    else if (e.key.toLowerCase() === 'n') notas();
+    else if (e.key.toLowerCase() === 'f') full();
+  });
+  let x0 = null;
+  document.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive: true});
+  document.addEventListener('touchend', e => {
+    if (x0 === null || lectura()) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1));
+  });
+  document.getElementById('prev').onclick = () => go(i - 1);
+  document.getElementById('next').onclick = () => go(i + 1);
+  document.getElementById('bNotas').onclick = notas;
+  document.getElementById('bFull').onclick = full;
+  window.addEventListener('resize', fit);
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-go]'); if (!a) return;
+    e.preventDefault();
+    const k = S.findIndex(x => x.querySelector('h2')?.textContent.trim() === a.dataset.go);
+    if (k < 0) return;
+    if (lectura()) S[k].scrollIntoView({behavior: 'smooth'}); else go(k);
+  });
+
+  fit();
+  go(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+})();
+</script>
+</body>
+</html>
