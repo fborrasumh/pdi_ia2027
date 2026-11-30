@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sesión 3 · De la pregunta al envío — Del prompt al DOI · Study Abroad UMH</title>
+<meta name="description" content="Presentación de la sesión 1 del curso «Del prompt al DOI» (Study Abroad, UMH): qué hay detrás de un chat de IA, cuánto cuesta, cómo elegir modelo y cómo crear una clave de API con límite de gasto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f7f5; --surface: #fff; --border: #e4e3df; --text: #1a1916; --muted: #6f6d67;
+  --accent: #1a4fd8; --int: #1a4fd8; --ext: #c2186b; --sub: #126649; --enc: #6429a8;
+  --dark: #13213a; --warn: #b45309; --ok: #126649; --bad: #b42318;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: 'Inter', system-ui, sans-serif; background: #0d1626; color: var(--text); line-height: 1.45; overflow: hidden; }
+a { color: var(--accent); }
+h1, h2, h3, .big { font-family: 'Sora', 'Inter', system-ui, sans-serif; letter-spacing: -.02em; }
+
+/* ── escenario 16:9 ── */
+#stage { position: fixed; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center center; }
+.slide { position: absolute; inset: 0; background: var(--bg); padding: 56px 72px 64px; display: none; flex-direction: column; overflow: hidden; border-radius: 6px; }
+.slide.on { display: flex; }
+.slide h2 { font-size: 40px; font-weight: 800; line-height: 1.1; margin-bottom: 10px; }
+.slide .lead { font-size: 21px; color: var(--muted); max-width: 980px; margin-bottom: 22px; }
+.kicker { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--c, var(--accent)); margin-bottom: 10px; }
+.slide p, .slide li { font-size: 20px; }
+.slide ul { padding-left: 1.1em; }
+.slide li { margin: 6px 0; }
+.body { flex: 1; min-height: 0; display: flex; gap: 40px; align-items: center; }
+.col { flex: 1; min-width: 0; }
+.col.narrow { flex: .8; }
+.fig { flex: 1.1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.fig img { max-width: 100%; max-height: 430px; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 6px 24px rgba(0,0,0,.08); background: #fff; }
+.fig figcaption, .src { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.src { position: absolute; left: 72px; bottom: 22px; right: 220px; }
+.foot { position: absolute; right: 28px; bottom: 20px; font-size: 13px; color: var(--muted); }
+.dark { background: radial-gradient(1200px 600px at 85% 15%, #2a3f6b 0, var(--dark) 60%); color: #fff; }
+.dark .lead { color: #c9d3e6; }
+.dark .foot, .dark .src { color: #93a1bd; }
+.sep { justify-content: center; }
+.sep .num { font-family: 'Sora', 'Inter', system-ui, sans-serif; font-size: 120px; font-weight: 800; line-height: 1; color: var(--c, #6ea0ff); opacity: .9; }
+.sep h2 { font-size: 58px; margin: 6px 0 14px; }
+.sep .lead { font-size: 24px; max-width: 900px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; }
+.card h3 { font-size: 21px; margin-bottom: 6px; }
+.card p { font-size: 17px; color: #45433e; }
+.cards { display: grid; gap: 16px; width: 100%; }
+.c2 { grid-template-columns: repeat(2, 1fr); } .c3 { grid-template-columns: repeat(3, 1fr); } .c4 { grid-template-columns: repeat(4, 1fr); }
+.tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: #eef2fd; color: var(--accent); }
+.pill { display: inline-block; font-size: 15px; font-weight: 600; padding: 4px 12px; border-radius: 99px; background: rgba(255,255,255,.12); color: #fff; margin: 4px 6px 0 0; }
+.note-box { border-left: 4px solid var(--c, var(--accent)); background: #fff; padding: 12px 16px; border-radius: 0 10px 10px 0; font-size: 18px; margin-top: 14px; }
+.warn { --c: var(--warn); }
+.ok { --c: var(--ok); }
+.n-big { font-family: 'Sora', 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: var(--c, var(--accent)); }
+.step-n { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c, var(--accent)); color: #fff; font-family: 'Sora', 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 17px; margin-bottom: 8px; }
+code, .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: .9em; }
+.logos { display: flex; gap: 36px; align-items: center; margin-top: auto; }
+.logos img { height: 52px; width: auto; }
+.logos img.cat { height: 40px; }
+
+/* maquetas de pantalla */
+.mock { width: 100%; background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,.08); font-size: 15px; }
+.mock .bar { background: #f0efec; padding: 8px 12px; font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.mock .bar::before { content: ''; width: 36px; height: 10px; background: radial-gradient(circle, #e0605a 4px, transparent 5px) 0 0/12px 10px repeat-x; }
+.mock .in { padding: 16px 18px; }
+.mock .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0efec; }
+.mock .btn { background: #111; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.toggle { width: 38px; height: 22px; border-radius: 99px; background: #cfcdc8; position: relative; }
+.toggle::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.hl { outline: 3px solid var(--warn); outline-offset: 3px; border-radius: 6px; }
+
+/* barras */
+.bars { width: 100%; }
+.brow { display: grid; grid-template-columns: 190px 1fr 70px; gap: 12px; align-items: center; margin: 7px 0; font-size: 16px; }
+.btrack { height: 22px; background: #ecebe7; border-radius: 6px; overflow: hidden; }
+.bfill { height: 100%; background: var(--c, var(--accent)); border-radius: 6px; transition: width .5s; }
+.bval { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* calculadora */
+.calc select { font: inherit; font-size: 17px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; width: 100%; }
+.calc label { font-size: 14px; font-weight: 600; color: var(--muted); display: block; margin: 0 0 4px; }
+.res { font-family: 'Sora', 'Inter', system-ui, sans-serif; font-size: 54px; font-weight: 800; color: var(--sub); line-height: 1; }
+
+/* predicción */
+.pred { font-size: 24px; margin-bottom: 14px; }
+.pred .blank { display: inline-block; min-width: 130px; border-bottom: 3px solid var(--accent); color: var(--accent); font-weight: 700; text-align: center; }
+.chip { display: inline-block; border: 1px solid var(--border); background: #fff; border-radius: 99px; padding: 6px 14px; font-size: 16px; cursor: pointer; margin: 4px 6px 4px 0; }
+.chip:hover { border-color: var(--accent); }
+
+/* flujo */
+.flow { display: flex; align-items: center; gap: 10px; width: 100%; }
+.flow .card { flex: 1; text-align: center; }
+.flow .arr { font-size: 30px; color: var(--muted); flex: 0 0 auto; }
+.flow .ico { font-size: 40px; display: block; margin-bottom: 6px; }
+
+table.t { border-collapse: collapse; width: 100%; font-size: 17px; background: #fff; border-radius: 10px; overflow: hidden; }
+table.t th, table.t td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+table.t th { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: #faf9f7; }
+table.t td.n { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* notas y controles */
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: #fffbea; border-top: 1px solid #e8dca0; padding: 14px 22px 18px; font-size: 16px; display: none; z-index: 5; }
+#notes b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--warn); margin-bottom: 4px; }
+body.notas #notes { display: block; }
+#ui { position: fixed; right: 14px; top: 12px; display: flex; gap: 6px; z-index: 6; }
+#ui button, #ui a { font: 600 13px 'Inter', sans-serif; background: rgba(19,33,58,.72); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; padding: 6px 10px; cursor: pointer; text-decoration: none; }
+#ui button:hover, #ui a:hover { background: rgba(19,33,58,.9); }
+#prog { position: fixed; left: 0; top: 0; height: 4px; background: #6ea0ff; z-index: 6; transition: width .25s; }
+#nav { position: fixed; left: 14px; top: 12px; z-index: 6; color: #fff; background: rgba(19,33,58,.72); border-radius: 10px; padding: 3px; font: 600 13px 'Inter', sans-serif; display: flex; gap: 6px; align-items: center; }
+#nav button { font: 600 18px 'Inter', sans-serif; width: 34px; height: 30px; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; cursor: pointer; }
+
+/* modo lectura: pantallas estrechas */
+body.lectura { overflow: auto; background: var(--bg); }
+body.lectura #stage { position: static; width: auto; height: auto; transform: none !important; }
+body.lectura .slide { position: relative; display: flex; inset: auto; padding: 34px 20px 46px; border-radius: 0; border-bottom: 8px solid #e8e7e3; overflow: visible; }
+body.lectura .slide h2 { font-size: 27px !important; margin-top: 0 !important; overflow-wrap: anywhere; } body.lectura .sep h2 { font-size: 32px !important; } body.lectura .sep .num { font-size: 64px !important; }
+body.lectura .slide .lead, body.lectura .sep .lead { font-size: 17px !important; }
+body.lectura .slide p, body.lectura .slide li { font-size: 16px; }
+body.lectura .body { flex-direction: column; align-items: stretch; gap: 20px; }
+body.lectura .cards { grid-template-columns: 1fr; }
+body.lectura .flow { flex-direction: column; } body.lectura .flow .arr { transform: rotate(90deg); }
+body.lectura .src, body.lectura .foot { position: static; margin-top: 12px; }
+body.lectura .brow { grid-template-columns: 110px 1fr 56px; font-size: 14px; }
+body.lectura .logos { flex-wrap: wrap; margin-top: 24px; }
+body.lectura table.t { font-size: 13px; } body.lectura table.t th, body.lectura table.t td { padding: 7px 6px; }
+body.lectura #ui, body.lectura #nav, body.lectura #prog { display: none; }
+body.lectura #notes { display: none; }
+body.lectura .nota-lectura { display: block; }
+.nota-lectura { display: none; font-size: 15px; background: #fffbea; border-left: 4px solid var(--warn); padding: 10px 12px; margin-top: 16px; color: #3d3a33; }
+.slide aside.notes { display: none; }
+
+@media print {
+  body { overflow: visible; background: #fff; }
+  #ui, #nav, #prog, #notes { display: none !important; }
+  #stage { position: static; transform: none !important; width: 1280px; height: auto; }
+  .slide { position: relative; display: flex !important; width: 1280px; height: 720px; page-break-after: always; border-radius: 0; }
+  @page { size: 1280px 720px; margin: 0; }
+}
+
+/* añadidos */
+.logobox { background: #fff; border-radius: 10px; padding: 8px 14px; display: inline-flex; }
+.logobox img { height: 56px; width: auto; }
+.shot { width: 100%; border-radius: 8px; margin: 8px 0; border: 1px solid var(--border); }
+pre.code { background: #13213a; color: #dbe3f2; border-radius: 12px; padding: 16px 18px; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 15px; line-height: 1.5; white-space: pre-wrap; width: 100%; }
+pre.code .v { color: #fbbf24; }
+body.lectura pre.code { font-size: 13px; }
+body.lectura .logobox img { height: 44px; }
+.cards.preds { gap: 12px; }
+.preds .card { padding: 13px 16px; }
+.preds .q { font-size: 15.5px; color: #45433e; font-style: italic; line-height: 1.35; }
+.preds .q b { font-style: normal; color: var(--text); }
+.preds .a { font-size: 15.5px; margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border); color: var(--sub); font-weight: 600; line-height: 1.35; }
+.preds .a span { color: var(--muted); font-weight: 500; }
+.news { display: grid; gap: 14px; width: 100%; }
+.news figure { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.news img { max-width: 100%; max-height: 190px; object-fit: contain; border-radius: 6px; }
+.news figcaption { font-size: 14.5px; color: var(--text); margin-top: 8px; line-height: 1.3; text-align: center; }
+.news figcaption b { color: var(--c, var(--accent)); }
+.mapa { display: grid; grid-template-columns: 1fr .85fr 1.35fr .9fr; gap: 14px; width: 100%; align-items: start; }
+.mapa .acto { background: #fff; border: 1px solid var(--border); border-top: 5px solid var(--c); border-radius: 12px; padding: 12px 12px 10px; }
+.mapa h3 { font-size: 15px; color: var(--c); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
+.mapa a { display: flex; gap: 8px; align-items: baseline; font-size: 14.5px; line-height: 1.25; color: var(--text); text-decoration: none; padding: 3px 4px; border-radius: 6px; }
+.mapa a:hover { background: #f1f0ec; }
+.mapa a span { flex: none; min-width: 22px; height: 20px; border-radius: 10px; background: var(--c); color: #fff; font-size: 11.5px; font-weight: 700; display: inline-grid; place-items: center; }
+.mapa a.nuevo::after { content: 'nuevo'; font-size: 10px; font-weight: 700; color: var(--c); border: 1px solid var(--c); border-radius: 99px; padding: 0 5px; margin-left: 4px; }
+.tl { list-style: none; padding: 0 !important; border-left: 3px solid var(--border); margin-left: 8px; }
+.tl li { position: relative; padding-left: 18px; margin: 0 0 9px !important; font-size: 16.5px !important; line-height: 1.3; }
+.tl li::before { content: ''; position: absolute; left: -9px; top: 5px; width: 13px; height: 13px; border-radius: 50%; background: var(--c, var(--accent)); border: 2px solid #fff; }
+.tl li b { color: var(--c, var(--accent)); }
+.tl li.hoy::before { background: var(--warn); }
+.pdf { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; font-family: Georgia, serif; font-size: 15px; line-height: 1.5; color: #333; box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+.pdf .oculto { color: #fff; background: #fff; transition: all .4s; }
+.pdf:hover .oculto, .pdf.ver .oculto { color: var(--bad); background: #fde8e8; }
+body.lectura .mapa { grid-template-columns: 1fr; }
+body.lectura .news { grid-template-columns: 1fr !important; }
+.precios td { vertical-align: top; font-size: 16.5px; }
+.precios td span { font-size: 13.5px; color: var(--muted); }
+.precios td i { display: block; font-style: normal; font-weight: 700; font-family: 'Sora', 'Inter', system-ui, sans-serif; color: var(--warn); margin-top: 2px; }
+.mapa.v2 { grid-template-columns: .95fr .8fr 2fr .95fr; }
+.mapa .acto.dos { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6px; align-content: start; }
+.mapa .acto.dos h3 { grid-column: 1 / -1; }
+body.lectura .mapa .acto.dos { grid-template-columns: 1fr; }
+/* ── transiciones entre diapositivas ── */
+.slide { display: flex; opacity: 0; visibility: hidden; transform: translateX(46px) scale(.985); pointer-events: none;
+  transition: opacity .45s ease, transform .65s cubic-bezier(.2,.75,.2,1), visibility 0s linear .65s; }
+.slide.on { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: 0s; }
+#stage.atras .slide:not(.on) { transform: translateX(-46px) scale(.985); }
+@keyframes subir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+.slide.on .cards > *, .slide.on .flow > *, .slide.on .news > *, .slide.on .mapa > * { animation: subir .6s cubic-bezier(.2,.75,.2,1) both; }
+.slide.on .cards > *:nth-child(2), .slide.on .flow > *:nth-child(2), .slide.on .news > *:nth-child(2), .slide.on .mapa > *:nth-child(2) { animation-delay: .07s; }
+.slide.on .cards > *:nth-child(3), .slide.on .flow > *:nth-child(3), .slide.on .news > *:nth-child(3), .slide.on .mapa > *:nth-child(3) { animation-delay: .14s; }
+.slide.on .cards > *:nth-child(4), .slide.on .flow > *:nth-child(4), .slide.on .news > *:nth-child(4), .slide.on .mapa > *:nth-child(4) { animation-delay: .21s; }
+.slide.on .cards > *:nth-child(5), .slide.on .flow > *:nth-child(5), .slide.on .mapa > *:nth-child(5) { animation-delay: .28s; }
+.slide.on .cards > *:nth-child(6), .slide.on .flow > *:nth-child(6) { animation-delay: .35s; }
+.slide.on .flow > *:nth-child(7) { animation-delay: .42s; }
+.slide.on > .note-box, .slide.on .body .note-box { animation: subir .6s .3s cubic-bezier(.2,.75,.2,1) both; }
+
+/* ── acto 4: la explosión de inteligencia ── */
+.fx { background: #05060f; color: #e8ecff; }
+.fx::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(900px 520px at 85% -10%, rgba(124,58,237,.34), transparent 60%), radial-gradient(760px 520px at -10% 115%, rgba(6,182,212,.24), transparent 60%); }
+.fx > :not(.src):not(.foot):not(canvas):not(aside) { position: relative; z-index: 1; }
+.fx .src, .fx .foot { z-index: 1; color: #8b93b8; }
+.fx canvas.bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.fx h2 { color: #fff; }
+.fx .lead { color: #aab3d6; }
+.fx p, .fx li { color: #d5dbf5; }
+.fx .card { background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.11); color: #e8ecff; backdrop-filter: blur(6px); }
+.fx .card h3 { color: #fff; }
+.fx .card p { color: #c3cbee; }
+.fx .note-box { background: rgba(255,255,255,.06); color: #e8ecff; border-left-color: var(--c, #5eead4); }
+.fx .glowc { border-top: 3px solid var(--c); box-shadow: 0 0 0 1px rgba(255,255,255,.03), 0 18px 50px -22px var(--c); }
+.grad { background: linear-gradient(90deg, #5eead4, #a78bfa 50%, #f472b6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fx-sep { justify-content: center; }
+.fx-num { font-size: 150px !important; background: linear-gradient(180deg, #a78bfa, rgba(167,139,250,0)); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+.fx-title { font-size: 76px !important; letter-spacing: -.03em; line-height: 1.02 !important; }
+.slide.on .fx-title { animation: titulo 1.4s cubic-bezier(.2,.75,.2,1) both; }
+.slide.on.fx-sep .lead { animation: subir 1s .6s both; }
+@keyframes titulo { from { opacity: 0; letter-spacing: .12em; filter: blur(12px); } to { opacity: 1; letter-spacing: -.03em; filter: none; } }
+.mega { font-family: 'Sora', 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 52px; line-height: 1; color: var(--c, #5eead4); text-shadow: 0 0 28px color-mix(in srgb, var(--c, #5eead4) 45%, transparent); margin-bottom: 8px; }
+.fx .card h3 + p, .fx .mega + p { margin-top: 4px; }
+.meter { position: relative; height: 10px; border-radius: 99px; background: rgba(255,255,255,.1); margin: 16px 0 22px; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #5eead4, #a78bfa); box-shadow: 0 0 18px #5eead4; }
+.slide.on .meter i { animation: llenar 1.6s .3s cubic-bezier(.2,.75,.2,1) both; }
+@keyframes llenar { from { width: 0; } }
+.meter b { position: absolute; top: 14px; transform: translateX(-50%); font-size: 11.5px; font-weight: 600; color: #8b93b8; white-space: nowrap; }
+.meter b::before { content: ''; position: absolute; left: 50%; top: -18px; width: 2px; height: 14px; background: rgba(255,255,255,.35); }
+/* bucle */
+.loopbox { flex: 1.05; display: flex; justify-content: center; }
+.loop { width: 100%; max-width: 470px; overflow: visible; }
+.loop .node { fill: #0b1030; stroke: rgba(255,255,255,.25); stroke-width: 1.5; }
+.loop .ico { font-size: 28px; text-anchor: middle; }
+.loop .lbl { fill: #c3cbee; font: 600 15px Inter, sans-serif; text-anchor: middle; }
+.loop .comet { fill: #fff; }
+.loop .ctr { fill: #fff; font: 800 46px Sora, sans-serif; text-anchor: middle; }
+.loop .ctr2 { fill: #8b93b8; font: 500 14px Inter, sans-serif; text-anchor: middle; letter-spacing: .08em; text-transform: uppercase; }
+.loop .ring { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.slide.on .loop .ring { animation: trazar 1.8s cubic-bezier(.6,0,.2,1) both; }
+@keyframes trazar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.quote { font-family: 'Sora', 'Inter', system-ui, sans-serif; font-size: 27px; font-weight: 700; line-height: 1.25; color: #fff; }
+.quote span { display: block; font: 500 15px Inter, sans-serif; color: #8b93b8; margin-top: 10px; letter-spacing: .06em; text-transform: uppercase; }
+/* horizonte */
+.hzwrap { flex: 1.45; min-width: 0; }
+.hzwrap svg, .fcwrap svg { width: 100%; height: auto; overflow: visible; }
+.hzside label { font-size: 17px; color: #d5dbf5; display: block; }
+.hzside label b { font-family: Sora, sans-serif; font-size: 24px; color: #f472b6; }
+.hzside input[type=range] { width: 100%; margin: 14px 0 10px; accent-color: #f472b6; }
+.hzbtn { display: flex; flex-wrap: wrap; gap: 6px; }
+.hzbtn button { font: 600 12.5px Inter, sans-serif; color: #c3cbee; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 99px; padding: 5px 10px; cursor: pointer; }
+.hzbtn button.on { background: #f472b6; color: #05060f; border-color: #f472b6; }
+.hzout { margin-top: 16px; display: grid; gap: 8px; }
+.hzout div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 12px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); font-size: 15px; color: #c3cbee; }
+.hzout div b { font-family: Sora, sans-serif; font-size: 19px; color: #fff; white-space: nowrap; }
+svg .ax { stroke: rgba(255,255,255,.12); stroke-width: 1; }
+svg .axt { fill: #8b93b8; font: 500 15px Inter, sans-serif; }
+svg .thr { stroke: rgba(251,191,36,.45); stroke-dasharray: 4 5; }
+svg .thrt { fill: #fbbf24; font: 600 15px Inter, sans-serif; }
+svg .meas { fill: none; stroke: #5eead4; stroke-width: 3; filter: drop-shadow(0 0 6px #5eead4); stroke-dasharray: 1; }
+svg .proj { fill: none; stroke: #f472b6; stroke-width: 3; stroke-dasharray: 8 7; filter: drop-shadow(0 0 7px #f472b6); }
+svg .pt { fill: #05060f; stroke: #5eead4; stroke-width: 2.5; }
+svg .ptl { fill: #e8ecff; font: 600 15px Inter, sans-serif; }
+svg .star { fill: #fbbf24; filter: drop-shadow(0 0 6px #fbbf24); }
+svg .hoyl { stroke: rgba(255,255,255,.5); stroke-dasharray: 2 4; }
+svg .hoyt { fill: #fff; font: 700 15px Inter, sans-serif; }
+.slide.on svg .meas { animation: trazar 1.8s .2s cubic-bezier(.6,0,.2,1) both; }
+.slide.on svg .pt, .slide.on svg .ptl { animation: aparecer .5s both; animation-delay: calc(.25s + var(--k, 0) * .22s); }
+.slide.on svg .proj { animation: aparecer 1s 1.9s both; }
+.slide.on svg .thr, .slide.on svg .thrt { animation: aparecer .8s 1.5s both; }
+svg .pulse { fill: #f472b6; transform-box: fill-box; transform-origin: center; animation: latir 1.6s infinite; }
+@keyframes latir { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
+/* previsiones */
+.fcwrap { flex: 1.3; min-width: 0; }
+svg .fcl { fill: none; stroke: #f472b6; stroke-width: 3.5; filter: drop-shadow(0 0 8px #f472b6); stroke-dasharray: 1; }
+svg .diag { stroke: rgba(255,255,255,.4); stroke-dasharray: 5 6; }
+svg .fcp { fill: #05060f; stroke: #f472b6; stroke-width: 3; }
+svg .fct { fill: #fff; font: 800 18px Sora, sans-serif; }
+svg .fcs { fill: #aab3d6; font: 500 14px Inter, sans-serif; }
+.slide.on svg .fcl { animation: trazar 2.2s .3s cubic-bezier(.6,0,.2,1) both; }
+.slide.on svg .fcp, .slide.on svg .fct, .slide.on svg .fcs { animation: aparecer .5s both; animation-delay: calc(.4s + var(--k, 0) * .5s); }
+/* combustible y dinero */
+.spark { width: 100%; height: 60px; margin-top: 10px; }
+.spark path { fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; filter: drop-shadow(0 0 6px var(--c)); }
+.slide.on .spark path { animation: trazar 1.6s .4s cubic-bezier(.6,0,.2,1) both; }
+.capex { display: grid; gap: 14px; margin-top: 14px; }
+.cx { display: grid; grid-template-columns: 56px 1fr 70px; align-items: center; gap: 12px; }
+.cx span { font: 700 18px Sora, sans-serif; color: #aab3d6; }
+.cx b { font: 800 30px Sora, sans-serif; color: #fff; text-align: right; }
+.cbar { height: 46px; border-radius: 10px; background: rgba(255,255,255,.05); overflow: hidden; }
+.cbar i { display: block; height: 100%; width: var(--w); border-radius: 10px; background: linear-gradient(90deg, #334155, #64748b); }
+.cx.hot .cbar i { background: linear-gradient(90deg, #a78bfa, #f472b6); box-shadow: 0 0 30px #f472b6; }
+.slide.on .cbar i { animation: llenar 1.5s .3s cubic-bezier(.2,.75,.2,1) both; }
+.slide.on .cx.hot .cbar i { animation-delay: .7s; }
+/* cronología */
+.tlx { position: relative; flex: 1; display: grid; grid-template-columns: repeat(9, 1fr); margin: 10px 0 40px; }
+.tlx .line { position: absolute; left: 0; right: 33.3%; top: 50%; height: 3px; background: linear-gradient(90deg, #5eead4, #a78bfa); box-shadow: 0 0 14px #a78bfa; }
+.tlx .line.fut { left: 66.7%; right: 0; background: repeating-linear-gradient(90deg, #f472b6 0 10px, transparent 10px 18px); box-shadow: none; }
+.slide.on .tlx .line:not(.fut) { animation: crecer 1.6s cubic-bezier(.6,0,.2,1) both; transform-origin: left; }
+.slide.on .tlx .line.fut { animation: aparecer 1s 1.4s both; }
+@keyframes crecer { from { transform: scaleX(0); } }
+.tlx .it { position: relative; }
+.tlx .it i { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -6.5px 0 0 -8px; border-radius: 50%; background: #5eead4; box-shadow: 0 0 14px #5eead4; }
+.tlx .it.fut i { background: #05060f; border: 2.5px solid #f472b6; box-shadow: 0 0 12px #f472b6; }
+.tlx .it.hoy i { background: #fbbf24; box-shadow: 0 0 0 0 rgba(251,191,36,.7); animation: faro 1.8s infinite; }
+@keyframes faro { 0% { box-shadow: 0 0 0 0 rgba(251,191,36,.7); } 100% { box-shadow: 0 0 0 22px rgba(251,191,36,0); } }
+.tlx .tx { position: absolute; left: -42%; right: -42%; font-size: 13.5px; line-height: 1.3; color: #c3cbee; padding: 10px; border-radius: 10px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.1); }
+.tlx .tx { font-size: 14px; }
+.tlx .tx b { display: block; font: 700 13px Sora, sans-serif; color: #5eead4; margin-bottom: 3px; }
+.tlx .it.fut .tx { border-style: dashed; border-color: rgba(244,114,182,.5); }
+.tlx .it.fut .tx b { color: #f472b6; }
+.tlx .it.hoy .tx b { color: #fbbf24; }
+.tlx .up .tx { bottom: calc(50% + 22px); }
+.tlx .dn .tx { top: calc(50% + 22px); }
+.slide.on .tlx .it { animation: subir .55s both; animation-delay: calc(.3s + var(--k) * .17s); }
+.ico2 { font-size: 30px; display: block; margin-bottom: 6px; }
+/* modo lectura y movimiento reducido */
+body.lectura .slide { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+body.lectura .fx-title { font-size: 40px !important; }
+body.lectura .tlx { display: block; margin: 0; }
+body.lectura .tlx .line { display: none; }
+body.lectura .tlx .it { margin-bottom: 10px; }
+body.lectura .tlx .it i { display: none; }
+body.lectura .tlx .tx { position: static; }
+body.lectura .loopbox, body.lectura .hzwrap, body.lectura .fcwrap { width: 100%; }
+body.lectura .cx { grid-template-columns: 46px 1fr 60px; }
+@media (prefers-reduced-motion: reduce) { .slide, .slide * { transition: none !important; animation: none !important; } }
+
+.mapa.v3 { align-self: flex-start; margin-top: 18px; }
+.mapa.v3 a { font-size: 13.5px; padding: 2px 4px; }
+.mapa.v3 { grid-template-columns: 1fr 2fr 1.05fr 1fr; gap: 12px; }
+.mapa .pila { display: grid; gap: 12px; align-content: start; }
+.cmp .brow { grid-template-columns: 230px 1fr 64px; font-size: 15.5px; margin: 5px 0; }
+.cmp .btrack { height: 18px; }
+.cmp .lg { display: flex; gap: 18px; font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+.cmp .lg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.slide.on .bfill { animation: llenar 1.3s .25s cubic-bezier(.2,.75,.2,1) both; }
+.blk h3.lbl { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--c); margin: 0 0 6px; }
+.blk p.prob { font-size: 19px; line-height: 1.4; }
+.blk ul.hace { margin: 4px 0 0; padding-left: 1.1em; font-size: 17px; }
+.blk ul.hace li { margin: 3px 0; }
+.turno { display: grid; gap: 10px; }
+.turno div { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: center; font-size: 17.5px; line-height: 1.3; }
+.reloj { position: absolute; right: 72px; top: 54px; font: 800 18px Sora, sans-serif; color: var(--c); border: 2px solid var(--c); border-radius: 99px; padding: 4px 14px; }
+.bloom { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; }
+.bloom div { border-radius: 10px 10px 4px 4px; color: #fff; padding: 10px 8px; font-size: 13.5px; line-height: 1.3; }
+.bloom div b { display: block; font: 700 15px Sora, sans-serif; margin-bottom: 4px; }
+.refs { columns: 2; column-gap: 34px; font-size: 13.2px; line-height: 1.38; padding-left: 1.2em; margin: 0; }
+.refs li { margin: 0 0 5px !important; break-inside: avoid; font-size: 16px !important; line-height: 1.38 !important; }
+.refs a { color: var(--accent); }
+.sq i { display: block; aspect-ratio: 1; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="nav"><button id="prev" aria-label="Anterior">‹</button><span id="count"></span><button id="next" aria-label="Siguiente">›</button></div>
+<div id="ui">
+  <button id="bNotas" title="Notas (N)">Notas</button>
+  <button id="bFull" title="Pantalla completa (F)">Pantalla completa</button>
+  <a href="../">Portal del curso</a>
+</div>
+
+<main id="stage">
+
+
+<section class="slide dark">
+  <div class="kicker" style="--c:#9cc0ff">Curso «Del prompt al DOI» · Study Abroad · Sesión 3 · Lunes 14 de diciembre de 2026</div>
+  <h2 style="font-size:66px;max-width:1050px;margin-top:40px">De la pregunta al envío</h2>
+  <p class="lead" style="font-size:25px;max-width:900px">El ciclo completo de una publicación, con tus datos y tu manuscrito: estado del arte, análisis, Resultados, revisión previa y elección de revista.</p>
+  <p style="font-size:18px;color:#c9d3e6">Fernando Borrás Rocher · Universidad Miguel Hernández de Elche</p>
+  <div class="logos"><span style="font-size:16px;color:#c9d3e6">Del prompt al DOI · Study Abroad UMH</span></div>
+  <aside class="notes">Comprobar al empezar quién trae datos y quién trae manuscrito. Emparejar a quien no traiga nada. Pasa con las flechas o deslizando; la tecla N abre estas notas y F, la pantalla completa.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker">El recorrido de hoy</div>
+  <h2>Del estado del arte a la revista</h2>
+  <p class="lead">Las cinco herramientas cubren el ciclo entero. Ninguna escribe el artículo por ti; todas quitan fricción de una etapa concreta.</p>
+  <div class="body"><div class="flow"><div class="card" style="border-top:4px solid #6ea0ff"><span class="step-n" style="--c:#6ea0ff;margin:0 auto 8px">1</span><h3><a href="https://fborrasumh.github.io/doctoralia/" target="_blank" rel="noopener"><b>Doctoralia</b></a></h3><p style="font-size:15.5px;margin-top:6px">Estado del arte con citas verificadas</p></div><div class="arr">→</div><div class="card" style="border-top:4px solid #f59e0b"><span class="step-n" style="--c:#f59e0b;margin:0 auto 8px">2</span><h3><a href="https://fborrasumh.github.io/cuadernia/" target="_blank" rel="noopener"><b>CuadernIA</b></a></h3><p style="font-size:15.5px;margin-top:6px">De tus datos al cuaderno ejecutado</p></div><div class="arr">→</div><div class="card" style="border-top:4px solid #10b981"><span class="step-n" style="--c:#10b981;margin:0 auto 8px">3</span><h3><a href="https://fborrasumh.github.io/narrativia/" target="_blank" rel="noopener"><b>NarrativIA</b></a></h3><p style="font-size:15.5px;margin-top:6px">Del cuaderno a la sección de Resultados</p></div><div class="arr">→</div><div class="card" style="border-top:4px solid #a855f7"><span class="step-n" style="--c:#a855f7;margin:0 auto 8px">4</span><h3><a href="https://fborrasumh.github.io/refinia/" target="_blank" rel="noopener"><b>RefinIA</b></a></h3><p style="font-size:15.5px;margin-top:6px">Verificación antes de enviar</p></div><div class="arr">→</div><div class="card" style="border-top:4px solid #ec4899"><span class="step-n" style="--c:#ec4899;margin:0 auto 8px">5</span><h3><a href="https://fborrasumh.github.io/revistafit/" target="_blank" rel="noopener"><b>RevistaFit</b></a></h3><p style="font-size:15.5px;margin-top:6px">Qué revista encaja, con evidencia</p></div></div></div>
+  <div class="note-box">Si trabajas en Ciencias Sociales, Humanidades o Derecho, sustituye Doctoralia por <a href="https://fborrasumh.github.io/humanitas/" target="_blank" rel="noopener"><b>Humanitas</b></a> en el primer bloque.</div>
+  <aside class="notes">Preguntar al principio cuántos son de humanidades y ciencias sociales para decidir qué demostrar en el bloque 1.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker">Cómo funcionan los 30 minutos</div>
+  <h2>El mismo reloj para las cinco</h2>
+  <div class="body">
+    <div class="cards c4">
+      <div class="card"><div class="n-big" style="--c:var(--sub)">5 min</div><h3>Qué problema resuelve</h3><p>Qué parte del ciclo cubre y qué no cubre.</p></div>
+      <div class="card"><div class="n-big" style="--c:var(--accent)">10 min</div><h3>Demostración guiada</h3><p>Con un caso real, en pantalla, paso a paso.</p></div>
+      <div class="card"><div class="n-big" style="--c:var(--warn)">10 min</div><h3>Manos a la obra</h3><p>Con tus datos, tu manuscrito, tu pregunta.</p></div>
+      <div class="card"><div class="n-big" style="--c:var(--ok)">5 min</div><h3>Qué te llevas</h3><p>El entregable y lo que hay que verificar siempre.</p></div>
+    </div>
+  </div>
+  <div class="note-box warn">Hoy se hacen <b>más llamadas</b> que en la sesión anterior: comprueba que tienes puesto el tope de gasto. Después de cada bloque, una diapositiva con <b>lo que dice la investigación</b>.</div>
+  <aside class="notes">Recordar el límite de gasto: en esta sesión se hacen más llamadas que en la anterior.</aside>
+</section>
+
+<section class="slide dark sep" style="--c:#6ea0ff">
+  <div class="num">1</div>
+  <h2>Doctoralia</h2>
+  <p class="lead">Un estado del arte cuyas citas existen de verdad.</p>
+  <p style="font-size:18px;color:#c9d3e6;margin-top:6px">30 minutos · <a href="https://fborrasumh.github.io/doctoralia/" target="_blank" rel="noopener"><b style="color:#6ea0ff">Abrir Doctoralia ↗</b></a></p>
+  
+</section>
+
+<section class="slide blk" style="--c:#6ea0ff">
+  <div class="kicker" style="--c:#6ea0ff">Bloque 1 · Doctoralia</div>
+  <h2><a href="https://fborrasumh.github.io/doctoralia/" target="_blank" rel="noopener"><b>Doctoralia</b></a> paso a paso</h2>
+  <span class="reloj">30 min</span>
+  <div class="body" style="align-items:stretch;gap:28px">
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="border-top:4px solid var(--c)"><h3 class="lbl">El problema</h3><p class="prob">Pedirle bibliografía a un chatbot devuelve referencias plausibles y falsas. El problema no es que se equivoque: es que se equivoca con formato impecable.</p></div>
+      <div class="card"><h3 class="lbl">Lo que hace</h3><ul class="hace"><li>Busca en fuentes bibliográficas reales, no en la memoria del modelo.</li><li>Contrasta cada referencia contra Crossref y OpenAlex.</li><li>Marca lo que no ha podido verificar en lugar de rellenarlo.</li></ul></div>
+    </div>
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="flex:1"><h3 class="lbl">Tu turno</h3><div class="turno" style="margin-top:8px"><div><span class="step-n" style="--c:#6ea0ff">1</span><span>Lanza tu pregunta de investigación tal como la formularías.</span></div><div><span class="step-n" style="--c:#6ea0ff">2</span><span>Revisa una referencia al azar en el buscador de tu biblioteca.</span></div><div><span class="step-n" style="--c:#6ea0ff">3</span><span>Fíjate en qué ha marcado como no verificado y por qué.</span></div></div></div>
+      <div class="note-box warn"><b>Cuidado:</b> verificar que una cita existe no es verificar que dice lo que se afirma. Eso sigue siendo trabajo tuyo.</div>
+    </div>
+  </div>
+  <aside class="notes">Hacer en vivo la comprobación de una cita. Es el momento que más confianza genera.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker" style="--c:#6ea0ff">Bloque 1 · Lo que dice la investigación</div>
+  <h2>Un chatbot no es un buscador bibliográfico</h2>
+  <div class="body" style="gap:34px">
+    <div class="col">
+      <p style="font-size:16px;margin-bottom:8px">Se pidió a tres modelos que replicaran la bibliografía de 11 revisiones sistemáticas (471 referencias). Referencias inventadas:</p>
+      <div class="cmp">
+        <div class="brow"><span>Bard (hoy Gemini)</span><div class="btrack"><div class="bfill" style="width:91.4%;--c:#ef4444"></div></div><span class="bval">91,4 %</span></div>
+        <div class="brow"><span>GPT-3.5</span><div class="btrack"><div class="bfill" style="width:39.6%;--c:#f59e0b"></div></div><span class="bval">39,6 %</span></div>
+        <div class="brow"><span>GPT-4</span><div class="btrack"><div class="bfill" style="width:28.6%;--c:#6ea0ff"></div></div><span class="bval">28,6 %</span></div>
+      </div>
+      <p style="margin-top:12px;font-size:16.5px">Y de las reales, muy pocas eran las pertinentes: los modelos recuperaron <b>menos del 14 %</b> de los artículos que incluían las revisiones.</p>
+    </div>
+    <div class="col narrow">
+      <div class="card" style="border-top:4px solid var(--warn)"><div class="n-big" style="--c:var(--warn)">16,9 %</div><p>de las citas en artículos de medicina <b>no dicen lo que el autor afirma</b>; la mitad son errores graves. Y no ha mejorado en los últimos diez años.</p></div>
+      <div class="note-box" style="margin-top:12px">Por eso Doctoralia busca en fuentes reales y verifica cada referencia, pero <b>leer el artículo citado sigue siendo cosa tuya</b>.</div>
+    </div>
+  </div>
+  <div class="src">Chelli M, Descamps J, Lavoué V et al. J Med Internet Res 2024;26:e53164 · Baethge C, Jergas H. Systematic review and meta-analysis of quotation inaccuracy in medicine. Res Integr Peer Rev 2025;10:13.</div>
+  <aside class="notes">Los datos son de modelos de 2023, y los actuales inventan bastante menos, pero el mensaje se mantiene: un modelo de lenguaje predice texto plausible, no consulta una base de datos. La segunda cifra es humana: uno de cada seis errores de cita lo cometemos nosotros, sin IA.</aside>
+</section>
+
+<section class="slide dark sep" style="--c:#f59e0b">
+  <div class="num">2</div>
+  <h2>CuadernIA</h2>
+  <p class="lead">De tu hoja de cálculo a un análisis que se puede reproducir.</p>
+  <p style="font-size:18px;color:#c9d3e6;margin-top:6px">30 minutos · <a href="https://fborrasumh.github.io/cuadernia/" target="_blank" rel="noopener"><b style="color:#f59e0b">Abrir CuadernIA ↗</b></a></p>
+  
+</section>
+
+<section class="slide blk" style="--c:#f59e0b">
+  <div class="kicker" style="--c:#f59e0b">Bloque 2 · CuadernIA</div>
+  <h2><a href="https://fborrasumh.github.io/cuadernia/" target="_blank" rel="noopener"><b>CuadernIA</b></a> paso a paso</h2>
+  <span class="reloj">30 min</span>
+  <div class="body" style="align-items:stretch;gap:28px">
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="border-top:4px solid var(--c)"><h3 class="lbl">El problema</h3><p class="prob">El análisis hecho a golpe de clic no deja rastro: seis meses después nadie sabe qué se filtró, en qué orden ni por qué.</p></div>
+      <div class="card"><h3 class="lbl">Lo que hace</h3><ul class="hace"><li>Genera un cuaderno Jupyter a partir de tus datos y tu pregunta.</li><li>Ejecuta el código y muestra tablas y gráficos reales.</li><li>Deja cada decisión de análisis escrita y repetible.</li></ul></div>
+    </div>
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="flex:1"><h3 class="lbl">Tu turno</h3><div class="turno" style="margin-top:8px"><div><span class="step-n" style="--c:#f59e0b">1</span><span>Carga tu conjunto de datos, sin limpiarlo previamente.</span></div><div><span class="step-n" style="--c:#f59e0b">2</span><span>Formula la pregunta como se la harías a un becario.</span></div><div><span class="step-n" style="--c:#f59e0b">3</span><span>Descarga el cuaderno y ábrelo para ver qué hizo por dentro.</span></div></div></div>
+      <div class="note-box warn"><b>Cuidado:</b> lee el código antes de creer el resultado. Un análisis que se ejecuta sin error puede estar respondiendo otra pregunta.</div>
+    </div>
+  </div>
+  <aside class="notes">Insistir en abrir el cuaderno. Quien solo mira el gráfico final no ha entendido la herramienta.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker" style="--c:#f59e0b">Bloque 2 · Lo que dice la investigación</div>
+  <h2>Mismos datos, distintas decisiones, distintas conclusiones</h2>
+  <div class="body" style="gap:34px">
+    <div class="col">
+      <div class="card" style="border-top:4px solid #f59e0b"><h3>29 equipos, una base de datos, una pregunta</h3><p style="margin-top:6px">¿Sacan los árbitros más tarjetas rojas a los jugadores de piel más oscura? 61 analistas de 13 países.</p>
+        <div style="display:grid;grid-template-columns:repeat(15,1fr);gap:5px;margin:14px 0 8px" class="sq"><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#10b981"></i><i style="background:#cbd5e1"></i><i style="background:#cbd5e1"></i><i style="background:#cbd5e1"></i><i style="background:#cbd5e1"></i><i style="background:#cbd5e1"></i><i style="background:#cbd5e1"></i><i style="background:#cbd5e1"></i><i style="background:#cbd5e1"></i><i style="background:#cbd5e1"></i></div>
+        <p style="font-size:15.5px"><b style="color:#10b981">20 equipos</b> encontraron un efecto significativo y <b>9</b>, ninguno. Las razones de probabilidad fueron de <b>0,89 a 2,93</b>, con 21 combinaciones distintas de covariables.</p></div>
+    </div>
+    <div class="col narrow">
+      <div class="card" style="border-top:4px solid var(--bad)"><div class="n-big" style="--c:var(--bad)">4 %</div><p>de 863.878 cuadernos Jupyter de GitHub reproducía sus propios resultados al volver a ejecutarlo. Solo el 24 % se ejecutaba sin errores.</p></div>
+      <div class="note-box ok" style="margin-top:12px">Un cuaderno que <b>se ejecuta de principio a fin y explica cada decisión</b> es lo que permite que otro, o tú dentro de seis meses, entienda por qué salió lo que salió.</div>
+    </div>
+  </div>
+  <div class="src">Silberzahn R, Uhlmann EL, Martin DP et al. Adv Methods Pract Psychol Sci 2018;1(3):337-356 · Pimentel JF, Murta L, Braganholo V, Freire J. Empir Softw Eng 2021;26:65 (estudio original en MSR 2019).</div>
+  <aside class="notes">El estudio de los 29 equipos es perfecto para este bloque: nadie hizo trampa, todos eran expertos, y aun así las conclusiones cambiaron según las decisiones de análisis. Por eso importa que CuadernIA deje escritas esas decisiones: es lo que un revisor o un lector puede discutir.</aside>
+</section>
+
+<section class="slide dark sep" style="--c:#10b981">
+  <div class="num">3</div>
+  <h2>NarrativIA</h2>
+  <p class="lead">La sección de Resultados que se desprende de tu análisis.</p>
+  <p style="font-size:18px;color:#c9d3e6;margin-top:6px">30 minutos · <a href="https://fborrasumh.github.io/narrativia/" target="_blank" rel="noopener"><b style="color:#10b981">Abrir NarrativIA ↗</b></a></p>
+  
+</section>
+
+<section class="slide blk" style="--c:#10b981">
+  <div class="kicker" style="--c:#10b981">Bloque 3 · NarrativIA</div>
+  <h2><a href="https://fborrasumh.github.io/narrativia/" target="_blank" rel="noopener"><b>NarrativIA</b></a> paso a paso</h2>
+  <span class="reloj">30 min</span>
+  <div class="body" style="align-items:stretch;gap:28px">
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="border-top:4px solid var(--c)"><h3 class="lbl">El problema</h3><p class="prob">Escribir Resultados es traducir tablas a prosa sin interpretarlas de más, y es donde más tiempo se pierde y más se cuela lo que uno quería encontrar.</p></div>
+      <div class="card"><h3 class="lbl">Lo que hace</h3><ul class="hace"><li>Redacta Resultados a partir del cuaderno ejecutado.</li><li>Se ciñe a lo que los datos muestran, sin interpretar.</li><li>Mantiene la convención de la disciplina que le indiques.</li></ul></div>
+    </div>
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="flex:1"><h3 class="lbl">Tu turno</h3><div class="turno" style="margin-top:8px"><div><span class="step-n" style="--c:#10b981">1</span><span>Pásale el cuaderno del bloque anterior.</span></div><div><span class="step-n" style="--c:#10b981">2</span><span>Compara su redacción con la que habrías escrito tú.</span></div><div><span class="step-n" style="--c:#10b981">3</span><span>Busca la frase donde interpreta más de lo que el dato permite.</span></div></div></div>
+      <div class="note-box warn"><b>Cuidado:</b> el texto es un borrador tuyo, no de la herramienta. La autoría, y la responsabilidad, siguen siendo enteramente tuyas.</div>
+    </div>
+  </div>
+  <aside class="notes">Buen momento para hablar de políticas de revistas sobre uso de IA en la redacción.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker" style="--c:#10b981">Bloque 3 · Lo que dice la investigación</div>
+  <h2>Lo que uno quería encontrar se cuela en la redacción</h2>
+  <div class="body" style="gap:34px">
+    <div class="col">
+      <p style="font-size:16px;margin-bottom:8px">72 ensayos clínicos con un resultado principal <b>no significativo</b>. Informes que lo presentaban como si el tratamiento funcionara («spin»), por sección:</p>
+      <div class="cmp"><div class="brow"><span>Resumen: resultados</span><div class="btrack"><div class="bfill" style="width:37.5%;--c:#10b981"></div></div><span class="bval">37,5 %</span></div><div class="brow"><span>Resumen: conclusiones</span><div class="btrack"><div class="bfill" style="width:58.3%;--c:#10b981"></div></div><span class="bval">58,3 %</span></div><div class="brow"><span>Texto: resultados</span><div class="btrack"><div class="bfill" style="width:29.2%;--c:#10b981"></div></div><span class="bval">29,2 %</span></div><div class="brow"><span>Texto: discusión</span><div class="btrack"><div class="bfill" style="width:43.1%;--c:#10b981"></div></div><span class="bval">43,1 %</span></div></div>
+      <p style="margin-top:12px;font-size:16.5px">Más de la mitad de las conclusiones del resumen, la parte que más se lee, embellecían un resultado nulo.</p>
+    </div>
+    <div class="col narrow">
+      <div class="card"><h3>Y la autoría con IA</h3><p style="margin-top:6px">Las recomendaciones del ICMJE no admiten a la IA como autora: los autores responden de todo el texto y deben <b>declarar</b> cómo la han usado. Revisa la política de tu revista antes de enviar.</p></div>
+      <div class="note-box ok" style="margin-top:12px">NarrativIA se ciñe al dato: úsala para detectar dónde tu versión <b>interpreta más de lo que el análisis permite</b>.</div>
+    </div>
+  </div>
+  <div class="src">Boutron I, Dutton S, Ravaud P, Altman DG. JAMA 2010;303(20):2058-2064 · ICMJE, Recommendations for the conduct, reporting, editing, and publication of scholarly work in medical journals (actualización vigente).</div>
+  <aside class="notes">El «spin» no requiere mala fe: aparece cuando quien escribe ya sabe lo que esperaba. Un borrador que solo describe lo que dicen los datos sirve de contraste. En la sesión 1 vimos que los modelos también interpretan mal los resultados nulos: por eso hay que buscar la frase que se pasa.</aside>
+</section>
+
+<section class="slide dark sep" style="--c:#a855f7">
+  <div class="num">4</div>
+  <h2>RefinIA</h2>
+  <p class="lead">El revisor que nunca tuviste antes de enviar.</p>
+  <p style="font-size:18px;color:#c9d3e6;margin-top:6px">30 minutos · <a href="https://fborrasumh.github.io/refinia/" target="_blank" rel="noopener"><b style="color:#a855f7">Abrir RefinIA ↗</b></a></p>
+  
+</section>
+
+<section class="slide blk" style="--c:#a855f7">
+  <div class="kicker" style="--c:#a855f7">Bloque 4 · RefinIA</div>
+  <h2><a href="https://fborrasumh.github.io/refinia/" target="_blank" rel="noopener"><b>RefinIA</b></a> paso a paso</h2>
+  <span class="reloj">30 min</span>
+  <div class="body" style="align-items:stretch;gap:28px">
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="border-top:4px solid var(--c)"><h3 class="lbl">El problema</h3><p class="prob">El primer informe de revisión llega tres meses después del envío, y la mitad de sus objeciones se podrían haber visto en una lectura atenta antes de mandarlo.</p></div>
+      <div class="card"><h3 class="lbl">Lo que hace</h3><ul class="hace"><li>Revisa el manuscrito completo por secciones.</li><li>Ancla cada comentario a la frase exacta que lo provoca.</li><li>Señala afirmaciones sin respaldo y conclusiones que se estiran.</li></ul></div>
+    </div>
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="flex:1"><h3 class="lbl">Tu turno</h3><div class="turno" style="margin-top:8px"><div><span class="step-n" style="--c:#a855f7">1</span><span>Sube un artículo tuyo, publicado o en borrador.</span></div><div><span class="step-n" style="--c:#a855f7">2</span><span>Localiza el comentario que más te escuece.</span></div><div><span class="step-n" style="--c:#a855f7">3</span><span>Decide cuáles habrías querido leer antes de enviarlo.</span></div></div></div>
+      <div class="note-box warn"><b>Cuidado:</b> no sustituye a la revisión por pares ni la anticipa. Detecta descuidos, no juzga la contribución científica.</div>
+    </div>
+  </div>
+  <aside class="notes">Si alguien sube un artículo ya publicado y aparecen objeciones, aprovecharlo: es el ejemplo más honesto.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker" style="--c:#a855f7">Bloque 4 · Lo que dice la investigación</div>
+  <h2>Un revisor artificial coincide tanto como otro humano</h2>
+  <div class="body" style="gap:34px">
+    <div class="col">
+      <p style="font-size:16px;margin-bottom:8px">Comentarios coincidentes con los de un revisor humano (3.096 artículos de revistas Nature y 1.709 de ICLR):</p>
+      <div class="cmp"><div class="lg"><span><i style="background:#a855f7"></i>GPT-4 frente a humano</span><span><i style="background:#64748b"></i>Humano frente a humano</span></div><div class="brow"><span>Revistas Nature</span><div><div class="btrack" style="margin-bottom:3px"><div class="bfill" style="width:61.7%;--c:#a855f7"></div></div><div class="btrack"><div class="bfill" style="width:57.2%;--c:#64748b"></div></div></div><span class="bval">30,85 %<br>28,58 %</span></div><div class="brow"><span>ICLR (congreso)</span><div><div class="btrack" style="margin-bottom:3px"><div class="bfill" style="width:78.5%;--c:#a855f7"></div></div><div class="btrack"><div class="bfill" style="width:70.5%;--c:#64748b"></div></div></div><span class="bval">39,23 %<br>35,25 %</span></div></div>
+      <p style="margin-top:12px;font-size:16.5px">De 308 investigadores que recibieron sus comentarios, el <b>57,4 %</b> los consideró útiles y el <b>82,4 %</b>, más útiles que los de algún revisor humano.</p>
+    </div>
+    <div class="col narrow">
+      <div class="card" style="border-top:4px solid var(--warn)"><h3>Sus límites</h3><p style="margin-top:6px">Tiende a comentarios genéricos («añade más conjuntos de datos») y le cuesta criticar en profundidad el diseño del método. Coincide más con los revisores en los artículos <b>más débiles</b>.</p></div>
+      <div class="note-box ok" style="margin-top:12px">Su sitio es <b>antes de enviar</b>, cuando no tienes a nadie que te lea: para quitar los descuidos, no para juzgar la contribución.</div>
+    </div>
+  </div>
+  <div class="src">Liang W, Zhang Y, Cao H et al. Can large language models provide useful feedback on research papers? A large-scale empirical analysis. NEJM AI 2024;1(8), doi:10.1056/AIoa2400196.</div>
+  <aside class="notes">Matiz: coincidir con un revisor no es lo mismo que acertar, y los revisores humanos coinciden poco entre sí (menos del 30 % en revistas Nature). Por eso RefinIA ancla cada comentario a una frase: puedes juzgar tú mismo si tiene razón.</aside>
+</section>
+
+<section class="slide dark sep" style="--c:#ec4899">
+  <div class="num">5</div>
+  <h2>RevistaFit</h2>
+  <p class="lead">Qué revista encaja, y por qué, con datos comprobables.</p>
+  <p style="font-size:18px;color:#c9d3e6;margin-top:6px">30 minutos · <a href="https://fborrasumh.github.io/revistafit/" target="_blank" rel="noopener"><b style="color:#ec4899">Abrir RevistaFit ↗</b></a></p>
+  
+</section>
+
+<section class="slide blk" style="--c:#ec4899">
+  <div class="kicker" style="--c:#ec4899">Bloque 5 · RevistaFit</div>
+  <h2><a href="https://fborrasumh.github.io/revistafit/" target="_blank" rel="noopener"><b>RevistaFit</b></a> paso a paso</h2>
+  <span class="reloj">30 min</span>
+  <div class="body" style="align-items:stretch;gap:28px">
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="border-top:4px solid var(--c)"><h3 class="lbl">El problema</h3><p class="prob">La revista se elige por costumbre, por consejo de pasillo o por el factor de impacto, y el rechazo por falta de encaje llega meses después.</p></div>
+      <div class="card"><h3 class="lbl">Lo que hace</h3><ul class="hace"><li>Compara tu manuscrito con lo que cada revista publica de verdad.</li><li>Usa datos de OpenAlex, no impresiones ni rankings de memoria.</li><li>Muestra la evidencia en que se apoya cada recomendación.</li></ul></div>
+    </div>
+    <div class="col" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="flex:1"><h3 class="lbl">Tu turno</h3><div class="turno" style="margin-top:8px"><div><span class="step-n" style="--c:#ec4899">1</span><span>Pega tu título y tu resumen.</span></div><div><span class="step-n" style="--c:#ec4899">2</span><span>Mira si aparece la revista que tenías pensada.</span></div><div><span class="step-n" style="--c:#ec4899">3</span><span>Revisa la evidencia de las dos que no te esperabas.</span></div></div></div>
+      <div class="note-box warn"><b>Cuidado:</b> los datos bibliométricos van con retraso y no recogen cambios recientes de línea editorial. Comprueba la web de la revista.</div>
+    </div>
+  </div>
+  <aside class="notes">Advertir sobre revistas depredadoras: si aparece alguna desconocida, comprobarla antes de nada.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker" style="--c:#ec4899">Bloque 5 · Lo que dice la investigación</div>
+  <h2>Elegir con datos abiertos, y desconfiar de lo desconocido</h2>
+  <div class="body" style="gap:34px">
+    <div class="col">
+      <div class="card" style="border-top:4px solid #ec4899"><h3>OpenAlex</h3><p style="margin-top:6px">Un índice abierto y gratuito de trabajos académicos, autores, revistas e instituciones, creado para sustituir a Microsoft Academic. Es la fuente de RevistaFit: lo que cada revista <b>publica de verdad</b>, no su reputación.</p></div>
+      <div class="note-box" style="margin-top:12px">Antes de enviar a una revista que no conoces: <b>Think. Check. Submit.</b> ¿Conoces a alguien que haya publicado allí? ¿Está en DOAJ o en las bases de tu área? ¿Las tasas y los plazos son claros?</div>
+    </div>
+    <div class="col">
+      <p style="font-size:16px;margin-bottom:8px">Artículos publicados en revistas «depredadoras», de acceso abierto y sin revisión real:</p>
+      <div class="cmp">
+        <div class="brow"><span>2010</span><div class="btrack"><div class="bfill" style="width:12.6%;--c:#94a3b8"></div></div><span class="bval">53.000</span></div>
+        <div class="brow"><span>2014</span><div class="btrack"><div class="bfill" style="width:100%;--c:#ef4444"></div></div><span class="bval">420.000</span></div>
+      </div>
+      <p style="margin-top:12px;font-size:16.5px">En unas <b>8.000 revistas</b> activas, que publicaban en 2-3 meses a cambio de unos 178 $ por artículo, sobre todo en países donde la evaluación premia publicar fuera sin más controles.</p>
+    </div>
+  </div>
+  <div class="src">Priem J, Piwowar H, Orr R. OpenAlex: a fully-open index of scholarly works, authors, venues, institutions, and concepts. arXiv:2205.01833 (2022) · Shen C, Björk BC. BMC Med 2015;13:230 · thinkchecksubmit.org.</div>
+  <aside class="notes">Si RevistaFit sugiere una revista que nadie conoce, ese es el momento de aplicar la lista de comprobación. Las cifras de revistas depredadoras son de 2014; el fenómeno no ha desaparecido y ahora también llega por correo con invitaciones a números especiales.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker">Lo que te llevas</div>
+  <h2>Un artículo en marcha, no cinco demostraciones</h2>
+  <p class="lead">Si has traído material propio, sales de aquí con las cuatro piezas centrales de un manuscrito.</p>
+  <div class="body">
+    <div class="cards c3">
+      <div class="card"><h3>📚 Bibliografía verificada</h3><p>Con la marca de lo que no se ha podido comprobar.</p></div>
+      <div class="card"><h3>📓 Un cuaderno reproducible</h3><p>Tu análisis, ejecutado y con cada decisión escrita.</p></div>
+      <div class="card"><h3>✍️ Un borrador de Resultados</h3><p>Ceñido a los datos, listo para que lo reescribas.</p></div>
+      <div class="card"><h3>🔍 Una revisión previa</h3><p>Los descuidos localizados antes de que los vea un revisor.</p></div>
+      <div class="card"><h3>🎯 Una revista candidata</h3><p>Elegida con evidencia y no por costumbre.</p></div>
+      <div class="card"><h3>✅ Una regla constante</h3><p>Verificar siempre. Ninguna de las cinco te exime de leer.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Enlazar con la sesión 4: hasta ahora han usado herramientas ajenas; la próxima construyen la suya.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker">Antes del lunes que viene</div>
+  <h2>La sesión 4 necesita tres cuentas listas</h2>
+  <div class="body">
+    <div class="cards c3">
+      <div class="card"><span class="ico2" style="font-size:34px">🔑</span><h3>OpenAI</h3><p>Con clave de API, 5 $ de saldo y tope de gasto. Ya la tienes desde la sesión 1.</p></div>
+      <div class="card"><span class="ico2" style="font-size:34px">🐙</span><h3>GitHub</h3><p>Creada, con el correo verificado y la verificación en dos pasos activada.</p></div>
+      <div class="card"><span class="ico2" style="font-size:34px">🔖</span><h3>Zenodo y ORCID</h3><p>Cuenta de Zenodo enlazada con GitHub, y tu ORCID a mano.</p></div>
+    </div>
+  </div>
+  <div class="note-box warn"><b>Sin las tres cuentas no se puede publicar nada el lunes 21.</b> La guía de preparación está en el aula virtual y en el portal del curso.</div>
+  <aside class="notes">Este es el aviso crítico del curso. Repetirlo, y enviarlo por correo el martes.</aside>
+</section>
+
+<section class="slide">
+  <div class="kicker">Para saber más</div>
+  <h2>Referencias</h2>
+  <div class="body" style="align-items:flex-start"><ol class="refs"><li>Baethge C, Jergas H. Systematic review and meta-analysis of quotation inaccuracy in medicine. Res Integr Peer Rev. 2025;10:13.</li><li>Boutron I, Dutton S, Ravaud P, Altman DG. Reporting and interpretation of randomized controlled trials with statistically nonsignificant results for primary outcomes. JAMA. 2010;303(20):2058-2064. <a target="_blank" rel="noopener" href="https://doi.org/10.1001/jama.2010.651">doi:10.1001/jama.2010.651</a></li><li>Chelli M, Descamps J, Lavoué V et al. Hallucination rates and reference accuracy of ChatGPT and Bard for systematic reviews: comparative analysis. J Med Internet Res. 2024;26:e53164. <a target="_blank" rel="noopener" href="https://doi.org/10.2196/53164">doi:10.2196/53164</a></li><li>International Committee of Medical Journal Editors (ICMJE). Recommendations for the conduct, reporting, editing, and publication of scholarly work in medical journals. <a target="_blank" rel="noopener" href="https://www.icmje.org/recommendations/">icmje.org</a></li><li>Jergas H, Baethge C. Quotation accuracy in medical journal articles: a systematic review and meta-analysis. PeerJ. 2015;3:e1364. <a target="_blank" rel="noopener" href="https://doi.org/10.7717/peerj.1364">doi:10.7717/peerj.1364</a></li><li>Liang W, Zhang Y, Cao H et al. Can large language models provide useful feedback on research papers? A large-scale empirical analysis. NEJM AI. 2024;1(8). <a target="_blank" rel="noopener" href="https://doi.org/10.1056/AIoa2400196">doi:10.1056/AIoa2400196</a></li><li>Pimentel JF, Murta L, Braganholo V, Freire J. Understanding and improving the quality and reproducibility of Jupyter notebooks. Empir Softw Eng. 2021;26:65. <a target="_blank" rel="noopener" href="https://doi.org/10.1007/s10664-021-09961-9">doi:10.1007/s10664-021-09961-9</a></li><li>Priem J, Piwowar H, Orr R. OpenAlex: a fully-open index of scholarly works, authors, venues, institutions, and concepts. 2022. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2205.01833">arXiv:2205.01833</a></li><li>Shen C, Björk BC. «Predatory» open access: a longitudinal study of article volumes and market characteristics. BMC Med. 2015;13:230. <a target="_blank" rel="noopener" href="https://doi.org/10.1186/s12916-015-0469-2">doi:10.1186/s12916-015-0469-2</a></li><li>Silberzahn R, Uhlmann EL, Martin DP et al. Many analysts, one data set: making transparent how variations in analytic choices affect results. Adv Methods Pract Psychol Sci. 2018;1(3):337-356. <a target="_blank" rel="noopener" href="https://doi.org/10.1177/2515245917747646">doi:10.1177/2515245917747646</a></li><li>Think. Check. Submit. Lista de comprobación para elegir revista. <a target="_blank" rel="noopener" href="https://thinkchecksubmit.org/">thinkchecksubmit.org</a></li></ol></div>
+  <aside class="notes">Todas las referencias citadas en la sesión, con enlace cuando lo hay. OpenAlex (arXiv) es un preprint descriptivo del propio índice.</aside>
+</section>
+
+<section class="slide dark">
+  <div class="kicker" style="--c:#9cc0ff">Para recordar</div>
+  <h2 style="font-size:52px;margin-top:30px;max-width:1050px">Citas que existen, análisis que se reproduce, texto que no exagera y revista con evidencia.</h2>
+  <ul style="margin-top:20px;color:#dbe3f2">
+    <li>Verificar que una cita existe no es verificar que dice lo que afirmas.</li>
+    <li>Lee el código antes de creer el resultado.</li>
+    <li>La autoría y la responsabilidad del texto son tuyas: declara el uso de IA.</li>
+  </ul>
+  <p style="margin-top:22px;font-size:19px;color:#c9d3e6">Portal del curso, apps y materiales: <a href="../" style="color:#9cc0ff">fborrasumh.github.io/pdi_ia2027</a></p>
+</section>
+
+</main>
+<div id="notes"><b>Notas</b><span id="notesTxt"></span></div>
+
+<script>
+(() => {
+  'use strict';
+  const S = [...document.querySelectorAll('.slide')];
+  const stage = document.getElementById('stage');
+  let i = 0;
+
+  /* pie con número y notas también visibles en modo lectura */
+  S.forEach((s, k) => {
+    const f = document.createElement('div'); f.className = 'foot'; f.textContent = `${k + 1} / ${S.length}`; s.appendChild(f);
+    const n = s.querySelector('aside.notes');
+    if (n) { const d = document.createElement('div'); d.className = 'nota-lectura'; d.textContent = n.textContent; s.appendChild(d); }
+  });
+
+  const lectura = () => window.innerWidth < 820 || (window.innerHeight < 430 && window.innerWidth < 1000);
+  function fit() {
+    document.body.classList.toggle('lectura', lectura());
+    if (lectura()) return;
+    const sc = Math.min(window.innerWidth / 1280, (window.innerHeight - 8) / 720);
+    stage.style.transform = `translate(-50%, -50%) scale(${sc})`;
+  }
+  function go(n) {
+    const prev = i;
+    i = Math.max(0, Math.min(S.length - 1, n));
+    stage.classList.toggle('atras', i < prev);
+    S.forEach((s, k) => s.classList.toggle('on', k === i));
+    document.getElementById('count').textContent = `${i + 1} / ${S.length}`;
+    document.getElementById('prog').style.width = `${(i + 1) / S.length * 100}%`;
+    const nt = S[i].querySelector('aside.notes');
+    document.getElementById('notesTxt').textContent = nt ? nt.textContent : 'Sin notas en esta diapositiva.';
+    if (prev !== i) document.dispatchEvent(new CustomEvent('slide:leave', {detail: {el: S[prev]}}));
+    document.dispatchEvent(new CustomEvent('slide:enter', {detail: {el: S[i]}}));
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+  const notas = () => document.body.classList.toggle('notas');
+  const full = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('select, input, textarea') || lectura()) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(S.length - 1);
+    else if (e.key.toLowerCase() === 'n') notas();
+    else if (e.key.toLowerCase() === 'f') full();
+  });
+  let x0 = null;
+  document.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive: true});
+  document.addEventListener('touchend', e => {
+    if (x0 === null || lectura()) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1));
+  });
+  document.getElementById('prev').onclick = () => go(i - 1);
+  document.getElementById('next').onclick = () => go(i + 1);
+  document.getElementById('bNotas').onclick = notas;
+  document.getElementById('bFull').onclick = full;
+  window.addEventListener('resize', fit);
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-go]'); if (!a) return;
+    e.preventDefault();
+    const k = S.findIndex(x => x.querySelector('h2')?.textContent.trim() === a.dataset.go);
+    if (k < 0) return;
+    if (lectura()) S[k].scrollIntoView({behavior: 'smooth'}); else go(k);
+  });
+
+  fit();
+  go(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+})();
+</script>
+</body>
+</html>
