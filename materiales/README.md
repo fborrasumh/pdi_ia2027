@@ -13,7 +13,7 @@ sesion01/  obligatorias/  Cuentas_y_clave · Practica_de_prompts      opcionales
 sesion02/  obligatorias/  SyllabusAI · ExamForge · AntiConvocatorIA · CriterIA · TFG_Evaluator
            opcionales/    AulIA · CorrigIA · MentorIA · Evaluador_Oral · ConvocatorIA · ClarIA · Generator
 sesion03/  obligatorias/  Doctoralia · CuadernIA · NarrativIA · Manuscriptor · RefinIA · RevistaFit
-           opcionales/    PRISMIA · Publication_Radar · GrantWriter · Autoresearch · ProcedencIA  (ArbitrIA y AdaptIA: sin ficheros)
+           opcionales/    PRISMIA · Publication_Radar · GrantWriter · Autoresearch2 · ProcedencIA  (ArbitrIA y AdaptIA: sin ficheros)
 sesion04/  obligatorias/  ForjaIA
            opcionales/    TutorIA  (EstudIA: sin ficheros)
 ```
@@ -38,7 +38,7 @@ Probado en Chrome con clave de OpenAI (modelo por defecto de cada app). «Comple
 | 3 | Manuscriptor | Sin probar | Añadida el 11/12/2026; falta pasar el hilo completo con clave. |
 | 3 | RefinIA | Completa | 6 comentarios: AUC distinto en resumen y resultados, lenguaje causal, sin validación… |
 | 3 | RevistaFit | Completa | Revistas candidatas con evidencia de OpenAlex (Scientific Reports, BMJ Open…). |
-| 3 | GrantWriter · Autoresearch | Lectura | Leen bases, idea y borrador. |
+| 3 | GrantWriter · Autoresearch2 | Lectura | Leen bases, idea y borrador. |
 | 3 | PRISMIA | — | Pide claves de tres proveedores distintos. |
 | 3 | Publication Radar | — | No usa ficheros. |
 | 3 | ProcedencIA | Sellado sin IA (25/11/2026) | 5 puntos de control sellados, cadena íntegra; la comparación 2→3 muestra la frase inventada; declaración generada (ChatGPT, edición de estilo, Discusión). |

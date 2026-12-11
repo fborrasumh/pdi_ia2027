@@ -384,7 +384,7 @@ const APPS = [
 /* APPS OPCIONALES POR SESIÓN */
 const OPT = {
   2: [["aulia","AulIA"], ["corrigia","CorrigIA"], ["mentoria","MentorIA"], ["evaluador_oral","Evaluador Oral"], ["convocatoria","ConvocatorIA"], ["claria","ClarIA"], ["generator","Generator"]],
-  3: [["prismia","PRISMIA"], ["publication_radar","Publication Radar"], ["grantwriter","GrantWriter"], ["autoresearch","Autoresearch"], ["procedencia","ProcedencIA"], ["arbitria","ArbitrIA"], ["adaptia","AdaptIA"]],
+  3: [["prismia","PRISMIA"], ["publication_radar","Publication Radar"], ["grantwriter","GrantWriter"], ["autoresearch2","Autoresearch2"], ["procedencia","ProcedencIA"], ["arbitria","ArbitrIA"], ["adaptia","AdaptIA"]],
   4: [["tutoria","TutorIA"], ["Estudia","EstudIA"]]
 };
 document.getElementById('nOpt').textContent = Object.values(OPT).flat().length;   // el recuento sale de la lista, no se escribe a mano
@@ -395,7 +395,7 @@ const PHASES = [
   ["examforge","anticonvocatoria","convocatoria","TFG_evaluator","corrigia","evaluador_oral"],
   ["criteria","desafia","mentoria"],
   ["doctoralia","prismia","publication_radar"],
-  ["cuadernia","narrativia","manuscriptor","refinia","autoresearch"],
+  ["cuadernia","narrativia","manuscriptor","refinia","autoresearch2"],
   ["revistafit","adaptia","grantwriter","procedencia","arbitria"],
   ["forja_ai","tutoria","claria","Estudia"]
 ];
@@ -735,7 +735,7 @@ const NEW = {
    "manuscriptor": "Cierra el artículo IMRaD con referencias reales y cifras comprobadas",
    "refinia": "Revisión del manuscrito con seis lentes y comentarios anclados",
    "prismia": "Revisión sistemática con dos revisores de IA y un árbitro",
-   "autoresearch": "Mejora un documento científico ronda a ronda con tu rúbrica hasta el umbral",
+   "autoresearch2": "Mejora un documento científico ronda a ronda con tu rúbrica; el código decide qué cambios se quedan",
    "procedencia": "Registro sellado del uso de IA en tu artículo y borrador de la declaración",
    "arbitria": "Simulacro de revisión por pares con cinco revisores antes del envío",
    "adaptia": "Adapta tu artículo a las normas de la revista sin tocar cifras ni citas",
@@ -807,7 +807,7 @@ const NEW = {
    "manuscriptor": "Completes the IMRaD paper with real references and checked figures",
    "refinia": "Manuscript review through six lenses with anchored comments",
    "prismia": "Systematic review with two AI reviewers and an arbitrator",
-   "autoresearch": "Improves a scientific document round by round against your rubric",
+   "autoresearch2": "Improves a scientific document round by round against your rubric; the code decides which changes stay",
    "procedencia": "Sealed record of AI use in your paper and a draft AI-use statement",
    "arbitria": "Peer-review rehearsal with five reviewers before submission",
    "adaptia": "Adapts your paper to the journal's author guidelines without touching figures or citations",
@@ -879,7 +879,7 @@ const NEW = {
    "manuscriptor": "Fecha o artigo IMRaD com referências reais e números verificados",
    "refinia": "Revisão do manuscrito com seis lentes e comentários ancorados",
    "prismia": "Revisão sistemática com dois revisores de IA e um árbitro",
-   "autoresearch": "Melhora um documento científico ronda a ronda com a tua rubrica",
+   "autoresearch2": "Melhora um documento científico ronda a ronda com a tua rubrica; o código decide que alterações ficam",
    "procedencia": "Registo selado do uso de IA no teu artigo e rascunho da declaração",
    "arbitria": "Simulação de revisão por pares com cinco revisores antes do envio",
    "adaptia": "Adapta o teu artigo às normas da revista sem mexer em números nem citações",
