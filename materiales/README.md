@@ -12,7 +12,7 @@ Cada carpeta de app tiene un `LEEME.md` con qué subir, qué escribir en cada ca
 sesion01/  obligatorias/  Cuentas_y_clave · Practica_de_prompts      opcionales/ (sin apps)
 sesion02/  obligatorias/  SyllabusAI · ExamForge · AntiConvocatorIA · CriterIA · TFG_Evaluator
            opcionales/    AulIA · CorrigIA · MentorIA · Evaluador_Oral · ConvocatorIA
-sesion03/  obligatorias/  Doctoralia · Humanitas · CuadernIA · NarrativIA · RefinIA · RevistaFit
+sesion03/  obligatorias/  Doctoralia · CuadernIA · NarrativIA · Manuscriptor · RefinIA · RevistaFit
            opcionales/    PRISMIA · Publication_Radar · GrantWriter · Autoresearch · ProcedencIA
 sesion04/  obligatorias/  ForjaIA
            opcionales/    TutorIA · ClarIA · Generator
@@ -32,9 +32,9 @@ Probado en Chrome con clave de OpenAI (modelo por defecto de cada app). «Comple
 | 2 | AulIA · CorrigIA · OralIA · ConvocatorIA | Lectura | Leen los ficheros (apuntes, 3 copias manuscritas, cuaderno, exámenes). |
 | 2 | MentorIA | — | Solo texto pegado; no lee ficheros. |
 | 3 | Doctoralia | Completa | Borrador rápido: 81 papers, 30 citas, 4700 palabras, 100 % de citas resueltas. |
-| 3 | Humanitas | Completa | 74 obras recuperadas (39 monografías y capítulos); redacción en curso al cerrar la prueba. |
 | 3 | CuadernIA | Completa | Cuaderno de 8 secciones ejecutado; detecta los ceros como perdidos; verificación 43/100. |
 | 3 | NarrativIA | Completa | Resultados redactados; revisión 100/100, 26/26 cifras respaldadas. |
+| 3 | Manuscriptor | Sin probar | Añadida el 11/12/2026; falta pasar el hilo completo con clave. |
 | 3 | RefinIA | Completa | 6 comentarios: AUC distinto en resumen y resultados, lenguaje causal, sin validación… |
 | 3 | RevistaFit | Completa | Revistas candidatas con evidencia de OpenAlex (Scientific Reports, BMJ Open…). |
 | 3 | GrantWriter · Autoresearch | Lectura | Leen bases, idea y borrador. |

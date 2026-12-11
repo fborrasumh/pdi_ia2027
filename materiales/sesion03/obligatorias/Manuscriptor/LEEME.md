@@ -1,0 +1,10 @@
+# Manuscriptor · materiales
+
+Manuscriptor cierra el artículo con lo que han dejado los bloques anteriores; no tiene ficheros propios.
+
+- **Paso 1 · Proyecto:** pregunta «¿Qué variables clínicas rutinarias predicen diabetes tipo 2 a los 5 años?» · tipo de estudio **observacional de cohortes** · estilo de citas **Vancouver**.
+- **Paso 2 · Material:** sube la revisión de Doctoralia (Word o Markdown), los Resultados de NarrativIA (Word) y, si quieres que el código calcule la Tabla 1, `diabetes_pima.csv` (carpeta de CuadernIA).
+- **Paso 3 · Literatura:** copia los DOI del `.ris` que exporta Doctoralia y pégalos en «Añadir por DOI» (admite varios a la vez).
+- **Paso 4 · Redacción:** los Resultados de NarrativIA en modo «texto propio»; la Discusión primero en «preguntas guía»; el resto, en borrador con IA.
+- **Paso 6 · Exportar:** descarga el artículo en Word; es la entrada de RefinIA.
+- Cifras que deben cuadrar en todo el artículo, resumen incluido: n analizado = 724; glucosa (por 10 mg/dL) OR 1,42 (IC 95 %: 1,32 a 1,53); AUC = 0,84.

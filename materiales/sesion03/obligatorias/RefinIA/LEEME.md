@@ -1,6 +1,6 @@
 # RefinIA · materiales
 
-- `manuscrito_borrador_diabetes_pima.docx` (o `.pdf`): súbelo en RefinIA.
+- Si has hecho el bloque anterior, sube el artículo exportado de Manuscriptor. Si no, `manuscrito_borrador_diabetes_pima.docx` (o `.pdf`).
 - `contexto_del_trabajo.txt`: pégalo en «Contexto del trabajo».
 - Fallos plantados que la revisión debería encontrar:
   1. El resumen da un AUC de 0,91; los resultados, 0,84.
