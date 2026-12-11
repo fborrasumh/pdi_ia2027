@@ -11,11 +11,11 @@ Cada carpeta de app tiene un `LEEME.md` con qué subir, qué escribir en cada ca
 ```
 sesion01/  obligatorias/  Cuentas_y_clave · Practica_de_prompts      opcionales/ (sin apps)
 sesion02/  obligatorias/  SyllabusAI · ExamForge · AntiConvocatorIA · CriterIA · TFG_Evaluator
-           opcionales/    AulIA · CorrigIA · MentorIA · Evaluador_Oral · ConvocatorIA
+           opcionales/    AulIA · CorrigIA · MentorIA · Evaluador_Oral · ConvocatorIA · ClarIA  (EstudIA: sin ficheros)
 sesion03/  obligatorias/  Doctoralia · CuadernIA · NarrativIA · Manuscriptor · RefinIA · RevistaFit
-           opcionales/    PRISMIA · Publication_Radar · GrantWriter · Autoresearch · ProcedencIA
+           opcionales/    PRISMIA · Publication_Radar · GrantWriter · Autoresearch · ProcedencIA  (ArbitrIA y AdaptIA: sin ficheros)
 sesion04/  obligatorias/  ForjaIA
-           opcionales/    TutorIA · ClarIA · Generator
+           opcionales/    TutorIA · Generator
 ```
 
 ## Comprobación en las apps (23/11/2026)
@@ -31,6 +31,7 @@ Probado en Chrome con clave de OpenAI (modelo por defecto de cada app). «Comple
 | 2 | TFG Evaluator | Completa | Nota 6,49/10; 21 de 21 citas verificadas (fidelidad 100 %), tras corregir el verificador de la app. |
 | 2 | AulIA · CorrigIA · OralIA · ConvocatorIA | Lectura | Leen los ficheros (apuntes, 3 copias manuscritas, cuaderno, exámenes). |
 | 2 | MentorIA | — | Solo texto pegado; no lee ficheros. |
+| 2 | ClarIA | Lectura | Lee el PowerPoint con notas (antes en la sesión 4). |
 | 3 | Doctoralia | Completa | Borrador rápido: 81 papers, 30 citas, 4700 palabras, 100 % de citas resueltas. |
 | 3 | CuadernIA | Completa | Cuaderno de 8 secciones ejecutado; detecta los ceros como perdidos; verificación 43/100. |
 | 3 | NarrativIA | Completa | Resultados redactados; revisión 100/100, 26/26 cifras respaldadas. |
@@ -42,7 +43,7 @@ Probado en Chrome con clave de OpenAI (modelo por defecto de cada app). «Comple
 | 3 | Publication Radar | — | No usa ficheros. |
 | 3 | ProcedencIA | Sellado sin IA (25/11/2026) | 5 puntos de control sellados, cadena íntegra; la comparación 2→3 muestra la frase inventada; declaración generada (ChatGPT, edición de estilo, Discusión). |
 | 4 | ForjaIA | Completa hasta autoría | Entiende el encargo y el cuaderno y propone las preguntas. No se construyó la app. |
-| 4 | TutorIA · ClarIA · Generator | Lectura | Leen el tema, el PowerPoint con notas y la guía docente. |
+| 4 | TutorIA · Generator | Lectura | Leen el tema y la guía docente. |
 
 ## Origen de los datos
 
