@@ -240,7 +240,7 @@ table.dt td:first-child { font-weight: 600; }
   <p class="meta" id="meta"></p>
   <div class="stats">
     <div><div class="stat-n">12</div><div class="stat-l" data-i18n="stApps"></div></div>
-    <div><div class="stat-n">13</div><div class="stat-l" data-i18n="stOpt"></div></div>
+    <div><div class="stat-n" id="nOpt">16</div><div class="stat-l" data-i18n="stOpt"></div></div>
     <div><div class="stat-n">4</div><div class="stat-l" data-i18n="stSes"></div></div>
     <div><div class="stat-n">10 h</div><div class="stat-l" data-i18n="stHours"></div></div>
     <div><div class="stat-n">1</div><div class="stat-l" data-i18n="stDoi"></div></div>
@@ -387,6 +387,7 @@ const OPT = {
   3: [["prismia","PRISMIA"], ["publication_radar","Publication Radar"], ["grantwriter","GrantWriter"], ["autoresearch","Autoresearch"], ["procedencia","ProcedencIA"], ["arbitria","ArbitrIA"], ["adaptia","AdaptIA"]],
   4: [["tutoria","TutorIA"], ["Estudia","EstudIA"]]
 };
+document.getElementById('nOpt').textContent = Object.values(OPT).flat().length;   // el recuento sale de la lista, no se escribe a mano
 /* COMPLEMENTARIAS DEL CATÁLOGO (solo en la franja de fases) */
 const COMP = {"pericia":"Pericia", "casopracticoAI":"CasoPrácticoAI", "desafia":"DesafIA"};
 const PHASES = [
