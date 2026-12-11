@@ -1,7 +1,7 @@
 # Manuscriptor · materiales
 
 Manuscriptor cierra el artículo con lo que han dejado los bloques anteriores; no tiene ficheros propios.
-
+- **Paso 0 · Título:** Glucemia, índice de masa corporal y edad como predictores de diabetes tipo 2 en mujeres pima: análisis de una cohorte de datos abiertos
 - **Paso 1 · Proyecto:** pregunta «¿Qué variables clínicas rutinarias predicen diabetes tipo 2 a los 5 años?» · tipo de estudio **observacional de cohortes** · estilo de citas **Vancouver**.
 - **Paso 2 · Material:** sube la revisión de Doctoralia (Word o Markdown), los Resultados de NarrativIA (Word) y, si quieres que el código calcule la Tabla 1, `diabetes_pima.csv` (carpeta de CuadernIA).
 - **Paso 3 · Literatura:** copia los DOI del `.ris` que exporta Doctoralia y pégalos en «Añadir por DOI» (admite varios a la vez).
